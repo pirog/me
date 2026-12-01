@@ -70,9 +70,10 @@ github:
     allowed:
       - "@pirog"
       - "@tanaabot"
-    reviewers:
       - "@emoriwan"
-      - "@smutlord"
+      - "@5acredflame"
+    reviewers:
+      - "@5acredflame"
     assessment:
       skill: piroplugin:piro-issue-assessment
       guidance:
@@ -81,3 +82,7 @@ github:
       skill: piroplugin:piro-issue-implementation
     feedback:
       skill: piroplugin:piro-feedback-reply
+  review-request:
+    allowed:
+      - "@smutlord"
+      - "@emoriwan"

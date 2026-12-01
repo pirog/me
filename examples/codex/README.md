@@ -150,6 +150,7 @@ node "$runtime" automations list --plugin-data "$TMPDIR/plugin-data" < "$TMPDIR/
   | jq -e '. as $plan | if
       .status == "requires-native-app-sync" and .actions == [] and
       any(.jobs[]; .id == "github-issue-assignment" and .enabled and .declared and .applicable and .nativeId == null) and
+      any(.jobs[]; .id == "github-review-request" and .enabled and .declared and .applicable and .nativeId == null) and
       any(.jobs[]; .id == "smoke-test" and .enabled == false and .declared and .applicable and .nativeId == null) and
       any(.jobs[]; .id == "system-update" and .enabled and .declared and .applicable and .nativeId == null) and
       all([{id: "github-issue-assignment", name: "ISSUE ASSIGNMENTS"}, {id: "system-update", name: "SYSTEM UPDATE"}][]; . as $thread |
