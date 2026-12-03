@@ -69,7 +69,7 @@ describe('lib/codex-cloud-canon', () => {
       ),
       enabled: true,
     };
-    const byName = { name: 'review', enabled: true };
+    const byName = { name: 'tanaab:review', enabled: true };
     const plugins = {
       'tanaab@created-by-me-remote': { enabled: true },
       'tanaab@pirostore': { enabled: true },
@@ -143,6 +143,35 @@ describe('lib/codex-cloud-canon', () => {
       expectedExclusions: 1,
     });
     assert.equal(writes, 1);
+  });
+
+  it('should verify saved exclusions through unrelated entries and detect later conflicting rules', async () => {
+    const cloudSkill = await addRelease('7.0.0', 'review');
+    const rules = [
+      { name: 'tanaab:review', enabled: true },
+      { path: cloudSkill, enabled: false },
+      { path: path.join(home, 'unrelated', 'SKILL.md'), enabled: true },
+      { name: 'review', enabled: true },
+      { name: 'tanaab:unrelated', enabled: true },
+    ];
+    const connect = (_, use) =>
+      use(async (method) => {
+        assert.equal(method, 'config/read');
+        return configLayer({ skills: { config: rules } }, 'config-version');
+      });
+    const check = () => reconcileCloudCanonSkills(home, { connect, checkOnly: true });
+
+    assert.deepEqual(await check(), { status: 'verified', savedExclusions: 1 });
+    assert.deepEqual(await reconcileCloudCanonSkills(home, { connect }), {
+      status: 'unchanged',
+      savedExclusions: 1,
+    });
+
+    rules.push({ name: 'tanaab:review', enabled: true });
+    assert.deepEqual(await check(), { status: 'needs-reconciliation', expectedExclusions: 1 });
+
+    rules[rules.length - 1] = { path: cloudSkill, enabled: true };
+    assert.deepEqual(await check(), { status: 'needs-reconciliation', expectedExclusions: 1 });
   });
 
   for (const applied of [true, false]) {
