@@ -62,7 +62,7 @@ its Codex plugin bundle.
   and agent convergence; `lib/setup.js` implements their read-only checks and focused repairs.
 - `.codex-plugin/`, plugin source directories, and `package.json` own the `piroplugin` package.
   `package.json#codexTools` selects its managed cache payload; the shared Codex Tools CLI owns syncing.
-  Keep absent `ACTORS.md`, `WORK_REPOS.md`, `AUTOMATIONS.yaml`, `GOALS.md`, `automations`, `bin`,
+  Keep absent `ACTORS.md`, `WORK_REPOS.md`, `AUTOMATIONS.yaml`, `automations`, `bin`,
   `MODEL_ROUTING.yaml`, and the three root YAML manifest paths as retirement selectors until
   old caches no longer need their stale copies removed.
 - `package.json#files` selects the npm payload. keep skill assets as regular files so local
