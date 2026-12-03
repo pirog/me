@@ -1,33 +1,121 @@
 # TASKS
 
-## HOLIDAY WORK
+## AGENT RELEASES
 
-- PIROG
-  - investigate codex credits?
-  - canon refactor
-  - Crunchy Bridge?
-  - jev
-  - alpaca?
+### TEMENOS
 
-  - nonprofit accounts
-    - github?
-    - aws?
+- configure and launch?
+  - responsibilities/voice/relationships
 
-  - tanaabot
-  - agent system
-  - pirog
+- automations
+  - truth and judgement labels
+  - agent alignment
+  - docs pruning
 
-- EMORI
-  - temenos
-  - agent system
-  - component-playground
+- review skill?
+  - test ownership are we replicating tests that already exist upstream?
+
+- get rolling?
+  - add to google groups
+
+### EMORI
+
+- resolve remaining basic agent issues?
+  - review flows
   - emori
+    - check if work is in scope and if documentation is the least amount possible to achieve goal
 
-- SMUTLORD
-  - bug fixes
-  - smutlord
+### PIROG
 
-## HOLIDAY PREP
+- pirog
+  - check if work has introduced unintended blockers or difficulties to the user being able to use agent system to move issues to completion
+
+- configure env/tools?
+- canon migration
+  - mock AI and CI timeouts?
+
+- agent releases
+- tanaab invoice skill
+- smaller issues?
+
+Start by adding TEMENOS and EMORI under Send mail as in your Lando Gmail.
+
+Then make sure both your personal Gmail and Lando Gmail can send as EMORI, TEMENOS, SMUTLORD, TANAAB, and the other relevant accounts. Skip any aliases already configured.
+
+- canon
+  - truth judgment labels
+
+### SMUTLORD
+
+### TANAABOT
+
+## NEW WORK
+
+- pirog
+  - canon stuff
+  - 12.1 update?
+    Start by adding TEMENOS and EMORI under Send mail as in your Lando Gmail.
+    Then make sure both your personal Gmail and Lando Gmail can send as EMORI, TEMENOS, SMUTLORD, TANAAB, and the other relevant accounts. Skip any aliases already configured.
+    Add the corresponding Google accounts to Codex and connect them through the Codex Google connectors.
+    Update Tanaabot’s Google account-routing instructions so it knows which connection to use for each account.
+    chat GPT and codex stuff?
+
+  - tanaabot automations?
+
+  - new milestones for devtool and mmm?
+
+- emori
+  - pirog 12.1 update?
+  - start backlog for theme/website/component-playground and milestones?
+
+- temenos
+  - canon pickup milestone?
+
+- smutlord
+  - bugs
+    - lowercase id, uppercase name
+    - emori E and cleanup?
+    - emori search latency?
+    - tanaab tailnet shows as unverified in tanaabot env creat?
+    - vec db for smutlord?
+    - shell check?
+    - cli improvmenets?
+    - updated/unchanged (neautral and dim)?
+    - agent-system tool -> envs look bad, output seems like json only for some
+    - core request review instructions?
+  - doctor improvements
+    - doctor results when gateway is off?
+    - doctor grouping?
+    - show status of migrations?
+    - report sqlite db and backend in doctor? no backticks in JSON only in rendered output?
+
+- review issue pickup stuff
+
+- 0.11.0
+
+  - update openclaw to use agentbox1.tanaab.net?
+    - A record -> TAILNET
+    - get cert and install it
+    - rework agent system command
+    - agentbox tracking issue?
+
+- 0.12.0
+  - docs vitepress finally?
+  - agent system build/package
+    - rename?
+  - cloud env unsupported for agent system only local install
+  - smaller agent issues
+
+- investigate codex credits?
+- jev
+- alpaca?
+- cb for pirog?
+
+- nonprofit accounts
+  - github?
+  - aws?
+
+## REMAINING
 
 - @tanaab/component-playground
   - better description
@@ -41,22 +129,6 @@
   - improved milestone new issues?
 
 - @tanaab/openclaw-agent-system
-  - docs?
-  - 0.11.0
-    - pr review
-    - jev to score model?
-    - me
-    - later
-    - review flow
-      - agent system design for codex install?
-        - 1password env -> .env for dotfiles?
-      - model delegator per turn?
-      - investigate backend support (file, redis, db, api?)
-      - emori
-        - check if work is in scope and if documentation is the least amount possible to achieve goal
-      - pirog
-        - check if work has introduced unintended blockers or difficulties to the user being able to use agent system to move issues to completion
-
   - ICEBOX
     - running gateway access warning?
     - public API for other plugins?
