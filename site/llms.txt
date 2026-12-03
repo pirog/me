@@ -15,7 +15,6 @@
 - [Voice](https://raw.githubusercontent.com/pirog/me/main/skills/voice/SKILL.md): default guidance for human-facing prose.
 - [Agent manifest](https://raw.githubusercontent.com/pirog/me/main/.agent-system/agent.yaml): identity, model profiles, setup, GitHub notification policy, and Agent System automation declarations.
 - [Model routing](https://raw.githubusercontent.com/pirog/me/main/references/model-routing.md): classification, overrides, and native selection.
-- [Goals](https://raw.githubusercontent.com/pirog/me/main/GOALS.md): direction and priorities.
 
 ## project
 

@@ -92,8 +92,7 @@ edit these sources to change the profile:
 | [`.agent-system/automations.yml`](./.agent-system/automations.yml)                 | automation settings and shared defaults.                                                        |
 | [`prompts/`](./prompts/)                                                           | automation instructions.                                                                        |
 | [`guidance/`](./guidance/)                                                         | task assessment guidance.                                                                       |
-| [`GOALS.md`](./GOALS.md)                                                           | direction, priorities, and deferrals.                                                           |
-| [`dotfiles/ai/.codex/AGENTS.md`](./dotfiles/ai/.codex/AGENTS.md)                   | global collaboration, voice, and change-discipline guidance.                                    |
+| [`dotfiles/ai/.codex/AGENTS.md`](./dotfiles/ai/.codex/AGENTS.md)                   | current priorities, working relationships, and global Codex guidance.                           |
 | [`dotfiles/ai/.codex/config.shared.toml`](./dotfiles/ai/.codex/config.shared.toml) | portable Codex settings, including service tier and Fast mode.                                  |
 | `~/.codex/config.local.toml`                                                       | machine-specific settings, including project trust and local paths.                             |
 | `~/.codex/config.toml`                                                             | generated output; edit its source inputs instead.                                               |

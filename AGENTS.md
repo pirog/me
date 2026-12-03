@@ -62,7 +62,7 @@ its Codex plugin bundle.
   and agent convergence; `lib/setup.js` implements their read-only checks and focused repairs.
 - `.codex-plugin/`, plugin source directories, and `package.json` own the `piroplugin` package.
   `package.json#codexTools` selects its managed cache payload; the shared Codex Tools CLI owns syncing.
-  Keep absent `ACTORS.md`, `WORK_REPOS.md`, `AUTOMATIONS.yaml`, `automations`, `bin`,
+  Keep absent `ACTORS.md`, `WORK_REPOS.md`, `AUTOMATIONS.yaml`, `GOALS.md`, `automations`, `bin`,
   `MODEL_ROUTING.yaml`, and the three root YAML manifest paths as retirement selectors until
   old caches no longer need their stale copies removed.
 - `package.json#files` selects the npm payload. keep skill assets as regular files so local
@@ -74,9 +74,10 @@ its Codex plugin bundle.
   geographic timezone only when the user explicitly requests it.
   Keep `smoke-test` disabled outside an explicitly authorized validation window. This restriction
   does not apply to deliberately assigned intake-test issues.
-- `GOALS.md` owns reviewed direction, priorities, and deferrals. GitHub issues, pull requests, and
-  milestones own actionable work and delivery evidence. Agent System owns issue and same-repository
-  PR startup, managed retirement, and explicitly selected unmanaged chat cleanup.
+- `dotfiles/ai/.codex/AGENTS.md` owns pirog's current priorities and working relationships. GitHub
+  issues, pull requests, and milestones own actionable work and delivery evidence. Agent System
+  owns issue and same-repository PR startup, managed retirement, and explicitly selected unmanaged
+  chat cleanup.
   `references/codex-task-access.md` owns general Codex task discovery and recurring-task safeguards.
 - `TASKS.md` is informal cross-repository planning scratch. It is not a durable contract, current
   state proof, or authorization source; preserve unrelated edits and keep it outside the managed
@@ -166,8 +167,8 @@ its Codex plugin bundle.
 - Follow the owning runtime's controls, including operator-only requirements and native approval
   denials. This authorization does not independently permit merging, deployment, destructive
   cleanup, arbitrary public posts, or work outside its scope; an attempt is not proof of success.
-- Use `GOALS.md` to judge priorities. Durable GitHub work needs an issue with a bounded outcome,
-  scope, acceptance criteria, and verification plan.
+- Durable GitHub work needs an issue with a bounded outcome, scope, acceptance criteria, and
+  verification plan.
 - Use an isolated branch/worktree and a reviewable PR for durable repository changes, retain
   completion evidence on the issue, and never merge without explicit permission.
 
