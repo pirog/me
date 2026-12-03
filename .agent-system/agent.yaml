@@ -87,3 +87,6 @@ github:
       - "@smutlord"
       - "@emoriwan"
       - "@5acredflame"
+    review:
+      guidance:
+        file: guidance/review.md
