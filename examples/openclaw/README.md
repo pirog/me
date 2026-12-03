@@ -30,6 +30,14 @@ openclaw config get agents.entries.pirog.identity --json \
   | jq -e '.name == "Mike Pirog" and .avatar == "assets/icon-large-circle.png"'
 test -s "$GITHUB_WORKSPACE/assets/icon-large-circle.png"
 
+# should authenticate as pirog through both managed gh entry points
+set -eo pipefail
+cd "$GITHUB_WORKSPACE"
+unset GH_TOKEN GITHUB_TOKEN GH_ENTERPRISE_TOKEN GITHUB_ENTERPRISE_TOKEN OP_SERVICE_ACCOUNT_TOKEN
+openclaw agent-system tool gh -- api user --jq .login | grep -Fx pirog
+plugin_dir=$(openclaw plugins inspect agent-system --json | jq -er '.plugin.rootDir')
+"$plugin_dir/bin/gh" api user --jq .login | grep -Fx pirog
+
 # should leave the repeated installation converged
 set -o pipefail
 cd "$GITHUB_WORKSPACE"

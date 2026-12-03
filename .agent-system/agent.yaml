@@ -8,8 +8,29 @@ agent:
   email:
     from-environment: EMAIL
 
+setup-host:
+  file: ./setup-host.yaml
+setup-agent:
+  file: ./setup-agent.yaml
+automations:
+  file: ./automations.yml
+
 environment:
   op: zsstdfqknicwfv5glv76gd6tue
+
+models:
+  default:
+    model: openai/gpt-6.2-astra
+    effort: high
+  low:
+    model: openai/gpt-6.2-sol
+    effort: medium
+  medium:
+    model: openai/gpt-6.2-sol
+    effort: high
+  high:
+    model: openai/gpt-6.2-astra
+    effort: high
 
 git:
   ssh:
@@ -49,9 +70,10 @@ github:
     allowed:
       - "@pirog"
       - "@tanaabot"
-    reviewers:
       - "@emoriwan"
-      - "@smutlord"
+      - "@5acredflame"
+    reviewers:
+      - "@5acredflame"
     assessment:
       skill: piroplugin:piro-issue-assessment
       guidance:
@@ -60,25 +82,11 @@ github:
       skill: piroplugin:piro-issue-implementation
     feedback:
       skill: piroplugin:piro-feedback-reply
-
-models:
-  default:
-    model: openai/gpt-6.2-astra
-    effort: high
-  low:
-    model: openai/gpt-6.2-sol
-    effort: medium
-  medium:
-    model: openai/gpt-6.2-sol
-    effort: high
-  high:
-    model: openai/gpt-6.2-astra
-    effort: high
-
-setup-host:
-  file: ./setup-host.yaml
-setup-agent:
-  file: ./setup-agent.yaml
-
-automations:
-  file: ./automations.yml
+  review-request:
+    allowed:
+      - "@smutlord"
+      - "@emoriwan"
+      - "@5acredflame"
+    review:
+      guidance:
+        file: guidance/review.md
