@@ -49,6 +49,10 @@ describe('lib/codex-cloud-canon', () => {
     return skill;
   }
 
+  function configLayer(config, version) {
+    return { layers: [{ name: { type: 'user', file: configPath }, config, version }] };
+  }
+
   it('should suppress only the account-delivered paths and reconcile a renamed skill on the next release', async () => {
     const cloudSkill = await addRelease('7.0.0', 'review');
     const localSkill = {
@@ -78,11 +82,7 @@ describe('lib/codex-cloud-canon', () => {
     const connect = (_, use) =>
       use(async (method, params) => {
         if (method === 'config/read') {
-          return {
-            layers: [
-              { name: { type: 'user', file: configPath }, config: saved, version: String(version) },
-            ],
-          };
+          return configLayer(saved, String(version));
         }
         assert.equal(method, 'config/batchWrite');
         assert.equal(params.expectedVersion, String(version));
@@ -92,25 +92,25 @@ describe('lib/codex-cloud-canon', () => {
         return { filePath: configPath, version: String(++version) };
       });
 
-    assert.deepEqual(await reconcileCloudCanonSkills(home, connect), {
+    assert.deepEqual(await reconcileCloudCanonSkills(home, { connect }), {
       status: 'updated',
-      skills: 1,
+      savedExclusions: 1,
     });
     assert.deepEqual(saved, {
       plugins,
       skills: { config: [localSkill, byName, { path: cloudSkill, enabled: false }] },
     });
-    assert.deepEqual(await reconcileCloudCanonSkills(home, connect), {
+    assert.deepEqual(await reconcileCloudCanonSkills(home, { connect }), {
       status: 'unchanged',
-      skills: 1,
+      savedExclusions: 1,
     });
     assert.equal(version, 2);
 
     await rename(path.join(cache, '7.0.0'), path.join(home, 'retired-release'));
     const renamedSkill = await addRelease('8.0.0', 'new-review');
-    assert.deepEqual(await reconcileCloudCanonSkills(home, connect), {
+    assert.deepEqual(await reconcileCloudCanonSkills(home, { connect }), {
       status: 'updated',
-      skills: 1,
+      savedExclusions: 1,
     });
     assert.deepEqual(saved.skills.config, [
       localSkill,
@@ -120,11 +120,64 @@ describe('lib/codex-cloud-canon', () => {
     ]);
   });
 
+  it('should report an unverified write when the release changes despite matching config readback', async () => {
+    const oldSkill = await addRelease('7.0.0', 'review');
+    let saved = {};
+    let writes = 0;
+    const connect = (_, use) =>
+      use(async (method, params) => {
+        if (method === 'config/read') return configLayer(saved, String(writes));
+        assert.equal(method, 'config/batchWrite');
+        saved = { skills: { config: params.edits[0].value } };
+        await rename(path.join(cache, '7.0.0'), path.join(home, 'retired-release'));
+        await addRelease('8.0.0', 'review');
+        return { filePath: configPath, version: String(++writes) };
+      });
+
+    const result = await reconcileCloudCanonSkills(home, { connect });
+    assert.equal(result.status, 'unverified');
+    assert.match(result.reason, /Cloud Canon release.*changed/);
+    assert.deepEqual(saved.skills.config, [{ path: oldSkill, enabled: false }]);
+    assert.deepEqual(await reconcileCloudCanonSkills(home, { connect, checkOnly: true }), {
+      status: 'needs-reconciliation',
+      expectedExclusions: 1,
+    });
+    assert.equal(writes, 1);
+  });
+
+  for (const applied of [true, false]) {
+    it(`should resolve a lost write response with a read-only check when the write ${applied ? 'landed' : 'did not land'}`, async () => {
+      await addRelease('7.0.0', 'review');
+      let saved = {};
+      let writes = 0;
+      const connect = (_, use) =>
+        use(async (method, params) => {
+          if (method === 'config/read') return configLayer(saved, 'config-version');
+          assert.equal(method, 'config/batchWrite');
+          writes++;
+          if (applied) saved = { skills: { config: params.edits[0].value } };
+          throw new Error('connection closed before receiving a response');
+        });
+
+      assert.deepEqual(await reconcileCloudCanonSkills(home, { connect }), {
+        status: 'unverified',
+        reason: 'Codex did not confirm the config write.',
+      });
+      assert.deepEqual(
+        await reconcileCloudCanonSkills(home, { connect, checkOnly: true }),
+        applied
+          ? { status: 'verified', savedExclusions: 1 }
+          : { status: 'needs-reconciliation', expectedExclusions: 1 },
+      );
+      assert.equal(writes, 1);
+    });
+  }
+
   it('should stop before opening Codex when more than one Cloud Canon release is present', async () => {
     await addRelease('7.0.0', 'review');
     await addRelease('8.0.0', 'review');
     await assert.rejects(
-      reconcileCloudCanonSkills(home, () => assert.fail('must not open Codex')),
+      reconcileCloudCanonSkills(home, { connect: () => assert.fail('must not open Codex') }),
       /exactly one materialized Cloud Canon release/,
     );
   });
