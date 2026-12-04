@@ -28,7 +28,8 @@ jobs:
     steps:
       - name: Checkout code
         uses: actions/checkout@v7
-      - name: Set up OpenClaw
+      - name: Set up OpenClaw and Agent System
+        if: matrix.example == 'openclaw' || matrix.example == 'codex'
         id: openclaw
         uses: tanaabased/actions/setup-openclaw@v1
         with:
