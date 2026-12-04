@@ -83,6 +83,7 @@ github:
     feedback:
       skill: piroplugin:piro-feedback-reply
   review-request:
+    interval-minutes: 15
     allowed:
       - "@smutlord"
       - "@emoriwan"
