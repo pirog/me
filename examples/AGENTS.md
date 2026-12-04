@@ -29,8 +29,12 @@ consumed in CI, and most scenarios mutate GitHub-hosted macOS runners.
   reconciliation.
 - `agentbox` owns installed-Agentbox detection, formula-backed Tailscale preservation, and automatic
   desktop-cask skips.
-- `openclaw` owns Agent System installation and convergence for the checked-out pirog profile.
-- `codex` owns packaged plugin installation, binding, and SessionStart context for that profile.
+- `openclaw` uses the installed Agent System plugin to verify the checked-out pirog profile's
+  installation, identity, and managed GitHub credentials without full setup or a Gateway. upstream
+  Agent System examples own repeat-install convergence.
+- `codex` uses the Agent System tarball to verify packaged plugin installation, binding, and
+  SessionStart context for that profile. bootstrap examples need neither the tarball nor the
+  installed OpenClaw plugin.
 - Add coverage to the narrowest existing example that owns the behavior. Add a new example only when
   the behavior needs incompatible bootstrap inputs, crosses enough domains to blur an existing
   example, or intentionally needs another successful `boot.sh` run.
