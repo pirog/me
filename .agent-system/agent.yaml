@@ -20,16 +20,16 @@ environment:
 
 models:
   default:
-    model: openai/gpt-6.2-astra
+    model: openai/gpt-6.3-astra
     effort: high
   low:
     model: openai/gpt-6.2-sol
     effort: medium
   medium:
-    model: openai/gpt-6.2-sol
-    effort: high
+    model: openai/gpt-6.3-astra
+    effort: medium
   high:
-    model: openai/gpt-6.2-astra
+    model: openai/gpt-6.3-astra
     effort: high
 
 git:
@@ -40,6 +40,8 @@ git:
 github:
   host: github.com
   username: pirog
+  policy:
+    releases: allow
   token: GH_TOKEN
   config:
     git-protocol: ssh
