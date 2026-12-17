@@ -1,0 +1,38 @@
+{
+  "name": "canon-templates",
+  "publisher": "tanaabased",
+  "displayName": "Canon Template Highlighting",
+  "description": "Highlight Canon model instructions in any text editor without changing its language.",
+  "version": "0.0.1",
+  "private": true,
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "extensionKind": [
+    "ui"
+  ],
+  "activationEvents": [
+    "onStartupFinished"
+  ],
+  "main": "./extension.cjs",
+  "capabilities": {
+    "untrustedWorkspaces": {
+      "supported": true
+    },
+    "virtualWorkspaces": {
+      "supported": true
+    }
+  },
+  "contributes": {
+    "grammars": [
+      {
+        "scopeName": "canon.directives",
+        "path": "./canon.tmLanguage.json",
+        "injectTo": [
+          "text",
+          "source"
+        ]
+      }
+    ]
+  }
+}

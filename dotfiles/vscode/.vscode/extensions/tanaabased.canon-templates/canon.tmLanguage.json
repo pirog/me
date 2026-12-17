@@ -1,0 +1,52 @@
+{
+  "scopeName": "canon.directives",
+  "injectionSelector": "L:text - comment.block.canon, L:source - comment.block.canon",
+  "patterns": [
+    {
+      "match": "^([ \\t]*[A-Za-z_][\\w.-]*)(:)[ \\t]+(?=\\{%[ \\t]*(?:fill|if)\\s)",
+      "captures": {
+        "1": {
+          "name": "variable.other.property.canon"
+        },
+        "2": {
+          "name": "punctuation.separator.key-value.canon"
+        }
+      }
+    },
+    {
+      "match": "(\\{%)[ \\t]*(endif)[ \\t]*(%\\})",
+      "captures": {
+        "1": {
+          "name": "string.other.canon.delimiter"
+        },
+        "2": {
+          "name": "keyword.control.canon"
+        },
+        "3": {
+          "name": "string.other.canon.delimiter"
+        }
+      }
+    },
+    {
+      "begin": "(\\{%)[ \\t]*(?:(fill|include)|(if))(?=\\s)(?![ \\t]*%\\})",
+      "beginCaptures": {
+        "1": {
+          "name": "string.other.canon.delimiter"
+        },
+        "2": {
+          "name": "storage.type.canon"
+        },
+        "3": {
+          "name": "keyword.control.canon"
+        }
+      },
+      "contentName": "comment.block.canon",
+      "end": "%\\}|(?=\\{%)",
+      "endCaptures": {
+        "0": {
+          "name": "string.other.canon.delimiter"
+        }
+      }
+    }
+  ]
+}
