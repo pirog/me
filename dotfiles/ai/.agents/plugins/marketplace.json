@@ -20,7 +20,7 @@
       "name": "agent-system",
       "source": {
         "source": "local",
-        "path": "./.codex/plugins/agent-system"
+        "path": "./.codex/plugins/agent-system/dist"
       },
       "policy": {
         "installation": "AVAILABLE",
@@ -44,7 +44,7 @@
       "name": "tanaab",
       "source": {
         "source": "local",
-        "path": "./.codex/plugins/tanaab"
+        "path": "./.codex/plugins/tanaab/dist"
       },
       "policy": {
         "installation": "AVAILABLE",

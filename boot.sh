@@ -1411,6 +1411,7 @@ install_tanaab_codex_plugins() {
   local repo_dir
   local node_prefix
   local brew_prefix
+  local plugin_root plugin_name
 
   [[ "${#TANAAB_PLUGIN_REPOS[@]}" -gt 0 ]] || return 0
   node_prefix="$(brew --prefix node@26)" || abort "could not locate Homebrew node@26 for Codex plugin installation."
@@ -1421,7 +1422,12 @@ install_tanaab_codex_plugins() {
     repo_dir="$(tanaab_repo_target_path "${repo}")"
     [[ -f "${repo_dir}/.codex-plugin/plugin.json" ]] || abort "@${TANAAB_GITHUB_ORG}/${repo} does not declare a Codex plugin."
     [[ -f "${repo_dir}/bun.lock" && -f "${repo_dir}/package.json" ]] || abort "@${TANAAB_GITHUB_ORG}/${repo} needs package.json and bun.lock for Codex plugin setup."
-    if array_contains_value TANAAB_PLUGIN_BUILD_REPOS "${repo}"; then
+    plugin_root=.
+    plugin_name="$(jq -er '.name' "${repo_dir}/.codex-plugin/plugin.json")"
+    if jq -e --arg name "${plugin_name}" 'any(.plugins[]; .name == $name and .source.path == ("./.codex/plugins/" + $name + "/dist"))' "${ME_PAYLOAD_DIR}/dotfiles/ai/.agents/plugins/marketplace.json" >/dev/null; then
+      plugin_root=./dist
+    fi
+    if [[ "${plugin_root}" == ./dist ]] || array_contains_value TANAAB_PLUGIN_BUILD_REPOS "${repo}"; then
       jq -e '.scripts.build | type == "string" and length > 0' "${repo_dir}/package.json" >/dev/null || abort "@${TANAAB_GITHUB_ORG}/${repo} does not declare a build script."
     fi
 
@@ -1429,11 +1435,15 @@ install_tanaab_codex_plugins() {
       cd "${repo_dir}"
       export PATH="${node_prefix}/bin:${brew_prefix}/bin:${PATH}"
       execute bun install --frozen-lockfile --ignore-scripts
-      if array_contains_value TANAAB_PLUGIN_BUILD_REPOS "${repo}"; then
+      if [[ "${plugin_root}" == ./dist ]] || array_contains_value TANAAB_PLUGIN_BUILD_REPOS "${repo}"; then
         execute bun run build
       fi
       [[ -x ./node_modules/.bin/codex-tools ]] || abort "@${TANAAB_GITHUB_ORG}/${repo} needs @tanaab/codex-tools as an installed dependency."
-      execute ./node_modules/.bin/codex-tools install .
+      if [[ "${plugin_root}" == ./dist ]]; then
+        execute bun run codex:install --marketplace pirostore
+      else
+        execute ./node_modules/.bin/codex-tools install .
+      fi
     )
   done
 }

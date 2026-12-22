@@ -83,7 +83,8 @@ PIROME_TANAAB="canon,agentbox" piroboot --op-token "$OP_TOKEN"
 ```
 
 the action suffix installs frozen Bun dependencies without lifecycle scripts, then installs the
-checkout with Codex Tools. `:codex-plugin-build` also runs `bun run build` first.
+plugin with Codex Tools. Canon and Agent System build and install `dist`. For other checkouts,
+`:codex-plugin-build` requests a build before installation.
 
 each name maps to `git@github.com:tanaabased/<repo>.git` and
 `~/tanaab/<repo>`. local paths, release versions, source selectors, and falsey disable values are

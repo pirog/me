@@ -39,6 +39,24 @@ async function linkPlugin(links, home, name, source) {
   await symlink(path.relative(homeLinks, link), path.join(homeLinks, name));
 }
 
+// Only the fixture checkout's origin and input list are needed. Keep Git remotes untouched.
+async function stubPluginCheckout(bin, source) {
+  await mkdir(source, { recursive: true });
+  await writeFile(
+    path.join(bin, 'git'),
+    `#!/bin/sh
+[ "$1" = -C ] && [ "$2" = '${source}' ] || exit 2
+case "$3" in
+  rev-parse) echo fixture-revision ;;
+  config) echo 'git@github.com:tanaabased/${path.basename(source)}.git' ;;
+  ls-files) cd "$2" || exit 2; for file in *; do if [ -f "$file" ]; then printf '%s\\0' "$file"; fi; done ;;
+  *) exit 2 ;;
+esac
+`,
+    { mode: 0o755 },
+  );
+}
+
 describe('lib/setup', () => {
   it('should delegate the build-bearing plugin repair to sync once and stamp only successful work', async () => {
     const home = await mkdtemp(path.join(os.tmpdir(), 'me-sync-home-'));
@@ -51,19 +69,12 @@ describe('lib/setup', () => {
     await mkdir(links, { recursive: true });
     await mkdir(bin);
     await mkdir(path.dirname(cli), { recursive: true });
-    execFileSync('git', ['init', '-q', source]);
-    execFileSync('git', [
-      '-C',
-      source,
-      'remote',
-      'add',
-      'origin',
-      'git@github.com:tanaabased/openclaw-agent-system.git',
-    ]);
+    await stubPluginCheckout(bin, source);
     await writeFile(path.join(source, '.gitignore'), 'node_modules/\ndist/\n');
     await linkPlugin(links, home, 'agent-system', source);
     await stubPluginDependencies(bin, source, {
-      sync: `echo build >> '${log}' && mkdir -p dist/codex && echo built > dist/codex/codex-runtime.js`,
+      'codex:install': 'codex-tools install ./dist',
+      sync: `echo build >> '${log}' && mkdir -p dist/.codex-plugin && echo '{}' > dist/.codex-plugin/plugin.json`,
     });
     await writeFile(
       cli,
@@ -79,9 +90,87 @@ describe('lib/setup', () => {
       assert.equal(await readFile(log, 'utf8'), 'build\n');
       const before = await readFile(stamp, 'utf8');
       assert.match(before, /^[a-f0-9]{64}\n$/);
+      await writeFile(path.join(source, 'SKILL.md'), 'changed');
       await writeFile(path.join(bin, 'bun'), '#!/bin/sh\nexit 1\n');
       assert.equal(await runSetup(['apply', ...args], { root, home }), 2);
       assert.equal(await readFile(stamp, 'utf8'), before);
+    } finally {
+      process.env.PATH = original;
+      await rm(home, { recursive: true, force: true });
+    }
+  });
+
+  it('should rebuild and sync the built plugin on skill-only and template-only changes', async () => {
+    const home = await mkdtemp(path.join(os.tmpdir(), 'me-dist-home-'));
+    const root = path.join(home, 'tanaab', 'me');
+    const source = path.join(home, 'tanaab', 'canon');
+    const links = path.join(root, 'dotfiles', 'ai', '.codex', 'plugins');
+    const cli = path.join(root, 'node_modules', '.bin', 'codex-tools');
+    const bin = path.join(home, 'bin');
+    const original = process.env.PATH;
+    try {
+      await mkdir(links, { recursive: true });
+      await mkdir(bin);
+      await mkdir(path.dirname(cli), { recursive: true });
+      await stubPluginCheckout(bin, source);
+      await linkPlugin(links, home, 'tanaab', source);
+      await writeFile(path.join(source, '.gitignore'), 'dist/\nnode_modules/\n');
+      await writeFile(path.join(source, 'SKILL.md'), 'one');
+      await writeFile(path.join(source, 'file.mtpl.txt'), 'two');
+      await stubPluginDependencies(bin, source, {
+        'codex:install': 'codex-tools install ./dist',
+        'codex:check': 'codex-tools cache check --repo-root ./dist',
+        'codex:sync': 'codex-tools cache sync --repo-root ./dist',
+        sync: 'mkdir -p dist/.codex-plugin && echo "{}" > dist/.codex-plugin/plugin.json && cat SKILL.md file.mtpl.txt > dist/content',
+      });
+      await writeFile(
+        path.join(bin, 'codex'),
+        `#!/bin/sh
+echo '{"installed":[{"pluginId":"tanaab@pirostore","installed":true}]}'
+`,
+        { mode: 0o755 },
+      );
+      await writeFile(
+        cli,
+        `#!/bin/sh
+case "$1 $2" in
+  "install ./dist") test -f dist/content ;;
+  "cache sync") test "$4" = ./dist && test "$5" = --marketplace && cp "$4/content" '${home}/cached' ;;
+  "cache check") test "$4" = ./dist && test "$5" = --marketplace || exit 2
+    echo '{"ok":true,"inspection":{"installed":true,"enabled":true}}'
+    cmp -s "$4/content" '${home}/cached' ;;
+  *) exit 2 ;;
+esac
+`,
+        { mode: 0o755 },
+      );
+      process.env.PATH = `${bin}:${path.dirname(cli)}:${original}`;
+      const reports = [];
+      const refresh = () =>
+        runSetup(['refresh', 'plugin', 'canon', 'tanaab', 'optional', 'build'], {
+          root,
+          home,
+          report: (code) => reports.push(code),
+        });
+      assert.equal(await refresh(), 0);
+      assert.equal(await readFile(path.join(home, 'cached'), 'utf8'), 'onetwo');
+      for (const [file, result] of [
+        ['SKILL.md', 'newtwo'],
+        ['file.mtpl.txt', 'newnew'],
+      ]) {
+        await writeFile(path.join(source, file), 'new');
+        assert.equal(await refresh(), 0);
+        assert.equal(await readFile(path.join(home, 'cached'), 'utf8'), result);
+      }
+      assert.equal(await refresh(), 0);
+      assert.equal(reports.at(-1), 'unchanged');
+      await writeFile(path.join(home, 'cached'), 'stale');
+      assert.equal(await refresh(), 0);
+      assert.equal(await readFile(path.join(home, 'cached'), 'utf8'), 'newnew');
+      await writeFile(path.join(source, 'SKILL.md'), 'broken');
+      await writeFile(path.join(bin, 'bun'), '#!/bin/sh\nexit 1\n');
+      assert.equal(await refresh(), 2);
+      assert.equal(await readFile(path.join(home, 'cached'), 'utf8'), 'newnew');
     } finally {
       process.env.PATH = original;
       await rm(home, { recursive: true, force: true });
@@ -313,15 +402,8 @@ exit 2
     const cli = path.join(root, 'node_modules', '.bin', 'codex-tools');
     await mkdir(path.dirname(cli), { recursive: true });
     await mkdir(links, { recursive: true });
-    execFileSync('git', ['init', '-q', source]);
-    execFileSync('git', [
-      '-C',
-      source,
-      'remote',
-      'add',
-      'origin',
-      'git@github.com:tanaabased/canon.git',
-    ]);
+    const bin = path.dirname(cli);
+    await stubPluginCheckout(bin, source);
     await linkPlugin(links, home, 'tanaab', source);
     await writeFile(
       cli,
@@ -329,22 +411,23 @@ exit 2
     );
     await chmod(cli, 0o755);
     const args = ['check', 'plugin', 'canon', 'tanaab', 'optional'];
-    assert.equal(await runSetup(args, { root, home }), 0);
-
-    await writeFile(
-      cli,
-      '#!/bin/sh\nif [ "$1" = status ]; then echo \'{"ok":true,"inspection":{"installed":true,"enabled":true}}\'; exit 0; fi\nexit 1\n',
-    );
-    assert.equal(await runSetup(args, { root, home }), 1);
-
-    await writeFile(
-      cli,
-      '#!/bin/sh\necho \'{"ok":false,"inspection":{"installed":false,"enabled":false}}\'\nexit 1\n',
-    );
-    const codex = path.join(path.dirname(cli), 'codex');
     const originalPath = process.env.PATH;
-    process.env.PATH = `${path.dirname(cli)}:${originalPath}`;
+    process.env.PATH = `${bin}:${originalPath}`;
     try {
+      assert.equal(await runSetup(args, { root, home }), 0);
+
+      await writeFile(
+        cli,
+        '#!/bin/sh\nif [ "$1" = status ]; then echo \'{"ok":true,"inspection":{"installed":true,"enabled":true}}\'; exit 0; fi\nexit 1\n',
+      );
+      assert.equal(await runSetup(args, { root, home }), 1);
+
+      await writeFile(
+        cli,
+        '#!/bin/sh\necho \'{"ok":false,"inspection":{"installed":false,"enabled":false}}\'\nexit 1\n',
+      );
+      const codex = path.join(path.dirname(cli), 'codex');
+
       for (const [pluginId, expected] of [
         ['tanaab@created-by-me-remote', 0],
         ['tanaab@pirostore', 1],
@@ -392,8 +475,6 @@ exit 2
         'pirostore',
         'cache',
         'sync',
-        '--repo-root',
-        root,
         '--marketplace',
         'pirostore',
       ]);
@@ -522,15 +603,7 @@ ln -s '${link}' '${homeLink}'
     await mkdir(links, { recursive: true });
     await mkdir(path.dirname(cli), { recursive: true });
     await mkdir(bin);
-    execFileSync('git', ['init', '-q', canon]);
-    execFileSync('git', [
-      '-C',
-      canon,
-      'remote',
-      'add',
-      'origin',
-      'git@github.com:tanaabased/canon.git',
-    ]);
+    await stubPluginCheckout(bin, canon);
     await linkPlugin(links, home, 'tanaab', canon);
     const codex = path.join(bin, 'codex');
     await writeFile(
@@ -558,7 +631,7 @@ if [ "$1" = install ]; then
 fi
 if [ "$1" = cache ] && [ "$2" = sync ]; then
   echo sync >> '${log}'
-  if [ "$4" = '${root}' ]; then test -f '${cacheReady}' || exit 2; fi
+  if [ "$PWD" = '${await realpath(root)}' ]; then test -f '${cacheReady}' || exit 2; fi
   touch ".synced"
   exit 0
 fi
