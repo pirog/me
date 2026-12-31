@@ -13,7 +13,6 @@ permissions:
   contents: read
 
 env:
-  HOMEBREW_NO_AUTO_UPDATE: '1'
   STAMPED_VERSION: v9.9.9-ci.${{ github.event.pull_request.head.sha || github.sha }}
 
 jobs:
@@ -65,9 +64,8 @@ jobs:
       - name: Put prepared scripts on PATH
         shell: bash
         run: echo "$PWD/dist" >> "$GITHUB_PATH"
-      - name: Refresh Homebrew when needed
-        shell: bash
-        run: HOMEBREW_NO_AUTO_UPDATE= brew update-if-needed
+      - name: Set up Homebrew
+        uses: tanaabased/actions/setup-homebrew@v1
       - name: Run Leia-backed example
         uses: tanaabased/actions/run-leia@v1
         env:
