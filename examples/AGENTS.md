@@ -34,9 +34,9 @@ consumed in CI, and most scenarios mutate GitHub-hosted macOS runners.
   installation, identity, and managed GitHub credentials without full setup or a Gateway. the upstream
   [workspace example](https://github.com/tanaabased/openclaw-agent-system/blob/main/examples/openclaw-workspace/README.md) owns repeat-install convergence.
 - `codex` uses the Agent System tarball to verify packaged plugin installation, binding, and
-  SessionStart context for that profile. `routing.md` and `automations.md` each start with their own
-  binding and Codex home in the same CI group. bootstrap examples need neither the tarball nor the
-  installed OpenClaw plugin.
+  SessionStart context for that profile. `routing.md` starts with a fresh binding. `automations.md`
+  needs the installed profile and its issue pickup identity. bootstrap examples need neither
+  the tarball nor the installed OpenClaw plugin.
 - Add coverage to the narrowest existing example that owns the behavior. Add a new example only when
   the behavior needs incompatible bootstrap inputs, crosses enough domains to blur an existing
   example, or intentionally needs another successful `boot.sh` run.

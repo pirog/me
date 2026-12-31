@@ -17,7 +17,7 @@ no model login or desktop schedule is needed.
 ## Setup
 
 bootstrap the Mac, then [install Agent System](./install.sh) from the prepared tarball.
-`$TMPDIR/runtime.js` points to the installed plugin's runtime. each command below uses
+`$CODEX_HOME/runtime.js` points to the installed plugin's runtime. each command below uses
 the same private data directory.
 
 ```bash
@@ -44,17 +44,17 @@ preview the identity before confirming it. a preview should leave no binding beh
 
 ```bash
 # should recognize the pirog profile without binding it
-node "$TMPDIR/runtime.js" binding preview --workspace "$PIROME_PAYLOAD_DIR" |
+node "$CODEX_HOME/runtime.js" binding preview --workspace "$PIROME_PAYLOAD_DIR" |
   jq -e '.status == "ready" and .workspaceDir == env.PIROME_PAYLOAD_DIR and
     .manifest.status == "valid" and .manifest.agentId == "pirog"'
-test ! -e "$TMPDIR/data/workspace-binding.json"
+test ! -e "$CODEX_HOME/data/workspace-binding.json"
 
 # should bind the confirmed workspace
-node "$TMPDIR/runtime.js" binding bind --plugin-data "$TMPDIR/data" \
+node "$CODEX_HOME/runtime.js" binding bind --plugin-data "$CODEX_HOME/data" \
   --workspace "$PIROME_PAYLOAD_DIR" --confirm | jq -e '.status == "bound"'
 
 # should read back the same workspace and identity
-node "$TMPDIR/runtime.js" binding inspect --plugin-data "$TMPDIR/data" |
+node "$CODEX_HOME/runtime.js" binding inspect --plugin-data "$CODEX_HOME/data" |
   jq -e '.status == "bound" and .binding.workspaceDir == env.PIROME_PAYLOAD_DIR and
     .preview.manifest.status == "valid" and .preview.manifest.agentId == "pirog"'
 ```
@@ -64,11 +64,11 @@ a missing enrollment can't pass unnoticed. desktop synchronization remains pendi
 
 ```bash
 # should enroll the 1Password credential
-node "$TMPDIR/runtime.js" credentials set op --plugin-data "$TMPDIR/data" --from-env </dev/null |
+node "$CODEX_HOME/runtime.js" credentials set op --plugin-data "$CODEX_HOME/data" --from-env </dev/null |
   jq -e '.status == "healthy" and .code == "codex-op-binding-ready"'
 
 # should apply host setup before the agent steps
-env -u OP_SERVICE_ACCOUNT_TOKEN node "$TMPDIR/runtime.js" setup install --plugin-data "$TMPDIR/data" </dev/null |
+env -u OP_SERVICE_ACCOUNT_TOKEN node "$CODEX_HOME/runtime.js" setup install --plugin-data "$CODEX_HOME/data" </dev/null |
   tee "$TMPDIR/install.json" | jq -e '.status == "requires-native-app-sync"'
 
 # should complete the declared steps in order
@@ -77,7 +77,7 @@ jq -e -L . 'include "setup"; .outcomes | (steps | in_order) and
   (identity == "created" or identity == "unchanged")' "$TMPDIR/install.json"
 
 # should report healthy setup while intake awaits native activation
-env -u OP_SERVICE_ACCOUNT_TOKEN node "$TMPDIR/runtime.js" setup inspect --plugin-data "$TMPDIR/data" </dev/null |
+env -u OP_SERVICE_ACCOUNT_TOKEN node "$CODEX_HOME/runtime.js" setup inspect --plugin-data "$CODEX_HOME/data" </dev/null |
   jq -e -L . 'include "setup"; .status == "inspected" and .intake.code == "intake-activation-required" and
     (.findings | (steps | in_order) and identity == "healthy" and
       all(steps[]; .code == "setup-healthy" and .status == "healthy"))'
@@ -88,7 +88,7 @@ the [setup filter](./setup.jq) lists the expected host and agent steps.
 
 ```bash
 # should leave a second installation unchanged
-env -u OP_SERVICE_ACCOUNT_TOKEN node "$TMPDIR/runtime.js" setup install --plugin-data "$TMPDIR/data" </dev/null |
+env -u OP_SERVICE_ACCOUNT_TOKEN node "$CODEX_HOME/runtime.js" setup install --plugin-data "$CODEX_HOME/data" </dev/null |
   jq -e -L . 'include "setup"; .status == "requires-native-app-sync" and
     (.outcomes | (steps | in_order) and all(steps[]; .code == "setup-unchanged") and identity == "unchanged")'
 ```
@@ -109,5 +109,5 @@ jq -e '.routing == "model-routing" and
   (.binding.context.capabilities | index("agent-system-model-routing") != null)' "$TMPDIR/session.json"
 ```
 
-to see what this profile would select, try [model routing](./routing.md) or
-[inspect the automation plan](./automations.md). each starts with a fresh binding.
+[inspect the automation plan](./automations.md) using this installation. to try
+[model routing](./routing.md) on its own, start with a fresh profile.

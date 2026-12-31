@@ -103,8 +103,8 @@ jobs:
       - name: Check Codex automations
         uses: tanaabased/actions/run-leia@v1
         env:
-          AGENT_SYSTEM_PACKAGE: ${{ steps.openclaw.outputs.agent-system-artifact-path }}
-          CODEX_HOME: ${{ runner.temp }}/codex-automations
+          # issue pickup requires the installation identity from the binding step.
+          CODEX_HOME: ${{ runner.temp }}/codex-home
           NO_COLOR: '1'
           PIROME_PAYLOAD_DIR: ${{ github.workspace }}
         with:

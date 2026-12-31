@@ -36,7 +36,7 @@ runtime's default before asking for a different tier.
 
 ```bash
 # should list the available profiles
-echo '{"action":"inspect"}' | node "$TMPDIR/runtime.js" model-routing --plugin-data "$TMPDIR/data" |
+echo '{"action":"inspect"}' | node "$CODEX_HOME/runtime.js" model-routing --plugin-data "$CODEX_HOME/data" |
   tee "$TMPDIR/profiles.json" | jq -e 'select(.status == "available") | .profiles'
 
 # should use the default model and reasoning effort in the generated configuration
@@ -53,7 +53,7 @@ complexity level. a resolved choice is a preview and should leave the session al
 # should preview each requested tier without applying it
 for tier in low medium high; do
   jq -n -L . --arg tier "$tier" 'include "request"; explicit_tier($tier)' |
-    node "$TMPDIR/runtime.js" model-routing --plugin-data "$TMPDIR/data" |
+    node "$CODEX_HOME/runtime.js" model-routing --plugin-data "$CODEX_HOME/data" |
     jq -e --arg tier "$tier" --slurpfile saved "$TMPDIR/profiles.json" '
       .status == "resolved" and .candidate == $saved[0].profiles[$tier] and
       .application == "not-requested" and .execution == "unverified"'
@@ -66,13 +66,13 @@ tier's effort, and changing the effort should preserve its model.
 ```bash
 # should honor an explicit model without changing the effort
 jq -n -L . 'include "request"; request("medium") + {overrides:{model:"explicit-model"}}' |
-  node "$TMPDIR/runtime.js" model-routing --plugin-data "$TMPDIR/data" |
+  node "$CODEX_HOME/runtime.js" model-routing --plugin-data "$CODEX_HOME/data" |
   jq -e --slurpfile saved "$TMPDIR/profiles.json" '
     .candidate.model == "explicit-model" and .candidate.thinking == $saved[0].profiles.medium.thinking'
 
 # should honor an explicit effort without changing the model
 jq -n -L . 'include "request"; request("medium") + {overrides:{effort:"medium"}}' |
-  node "$TMPDIR/runtime.js" model-routing --plugin-data "$TMPDIR/data" |
+  node "$CODEX_HOME/runtime.js" model-routing --plugin-data "$CODEX_HOME/data" |
   jq -e --slurpfile saved "$TMPDIR/profiles.json" '
     .candidate.thinking == "medium" and .candidate.model == $saved[0].profiles.medium.model'
 ```
@@ -83,7 +83,7 @@ if the task lacks enough detail, choosing the default should preserve that uncer
 # should explain why the default was used
 jq -n '{action:"resolve", context:"Update setup.", fallback:"default",
   assessment:{complexity:"unset", reason:"Insufficient complexity evidence."}}' |
-  node "$TMPDIR/runtime.js" model-routing --plugin-data "$TMPDIR/data" |
+  node "$CODEX_HOME/runtime.js" model-routing --plugin-data "$CODEX_HOME/data" |
   jq -e --slurpfile saved "$TMPDIR/profiles.json" '
     .status == "unresolved" and .profile == "default" and .candidate == $saved[0].profiles.default and
     .reason == "Insufficient complexity evidence."'

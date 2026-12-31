@@ -10,18 +10,17 @@ give Agent System a desktop with the Me project and no chats. it should tell you
 which chats are missing and leave the schedules untouched.
 
 use the [Codex Tests](../../.github/workflows/pr-codex-tests.yml) automations step.
-it supplies `AGENT_SYSTEM_PACKAGE`, `PIROME_PAYLOAD_DIR` and a fresh `CODEX_HOME`.
+it supplies `PIROME_PAYLOAD_DIR` and the disposable `CODEX_HOME` from the
+[installation](./README.md). issue pickup needs the identity created during setup.
 the [desktop fixture](./empty-desktop.jq) replaces native lookups. this doesn't
 exercise scheduled execution.
 
 ## Setup
 
-[bind this checkout](./bind.sh) and [load its model defaults](./config.sh) into
-the disposable profile.
+[load the profile’s model defaults](./config.sh) before previewing its schedules.
 
 ```bash
-# should prepare the bound profile
-bash bind.sh
+# should use the installed profile’s model defaults
 source config.sh
 bun ../../scripts/setup.js apply config
 
@@ -36,8 +35,9 @@ so there should be no schedule changes ready to apply.
 
 ```bash
 # should wait for native synchronization
-node "$TMPDIR/runtime.js" automations list --plugin-data "$TMPDIR/data" < "$TMPDIR/desktop.json" |
-  tee "$TMPDIR/plan.json" | jq -e '.status == "requires-native-app-sync" and .actions == []'
+node "$CODEX_HOME/runtime.js" automations list --plugin-data "$CODEX_HOME/data" < "$TMPDIR/desktop.json" |
+  tee "$TMPDIR/plan.json" | jq -e 'if .status == "requires-native-app-sync" and .actions == []
+    then .status else error({status, codes: [.findings[].code]} | tostring) end'
 ```
 
 use the [plan filters](./automations.jq) to check the job defaults. each job
@@ -51,7 +51,7 @@ jq -e -L . 'include "automations"; declared("smoke-test"; false)' "$TMPDIR/plan.
 jq -e -L . 'include "automations"; declared("github-issue-assignment"; true) and
   declared("system-update"; true) and declared("cloud-canon-skills"; true)' "$TMPDIR/plan.json"
 
-# should request a separate chat for each enabled job
+# should request separate chats for intake and maintenance
 jq -e -L . 'include "automations";
   missing_thread("github-issue-assignment"; "ISSUE ASSIGNMENTS") and
   missing_thread("system-update"; "SYSTEM UPDATE") and
@@ -63,12 +63,12 @@ be no execution history or local schedule records.
 
 ```bash
 # should reproduce the same plan on inspection
-node "$TMPDIR/runtime.js" automations inspect --plugin-data "$TMPDIR/data" < "$TMPDIR/desktop.json" |
+node "$CODEX_HOME/runtime.js" automations inspect --plugin-data "$CODEX_HOME/data" < "$TMPDIR/desktop.json" |
   jq -e -L . --slurpfile saved "$TMPDIR/plan.json" 'include "automations";
     plan == ($saved[0] | plan) and .telemetry == {execution:"unavailable", delivery:"unavailable"}'
 
 # should leave both schedule directories and saved records absent
 test ! -e "$CODEX_HOME/automations"
-records=$(find "$TMPDIR/data" -name 'codex-automations-*.json' -print)
+records=$(find "$CODEX_HOME/data" -name 'codex-automations-*.json' -print)
 test -z "$records"
 ```
