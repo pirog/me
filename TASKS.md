@@ -1,12 +1,7 @@
 # TASKS
 
-## 0. CANON (pirog/temenos)
-
-- see notes.md in canon
-
 ## 1. UPDATE CANON AND LABEL BASED PRS (temenos)
 
-- canon
 - openclaw upgrade
 
 - pirog
