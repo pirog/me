@@ -207,6 +207,8 @@ If no guide covers the change, follow the repository's written instructions. Whe
 
 ## Validation
 
+- Run throwaway experiments with Bun in this checkout's ignored `.temp/`, `.tmp/` or `.scratch/`.
+  Use Node.js when the tool or behavior under test requires it.
 - Run the narrowest reliable checks first and broaden only when risk justifies it.
 - Run `bun run test` for JavaScript library or helper changes before `bun run lint`.
 - Use `bun run lint` for routine validation and `git diff --check` when text churn is plausible.

@@ -101,6 +101,12 @@ comes from the operator and runtime.
 - When asked to commit, prefer a commit subject that begins with a known GitHub issue or PR number, such as `#123: update config sync`.
 - Do not add `[codex]` or similar generated-tool prefixes to commit messages or pull request titles unless explicitly requested.
 
+## Throwaway experiments
+
+Keep pilots and disposable files inside the current workspace. Check `.gitignore` and use an
+ignored directory such as `.temp/`, `.tmp/` or `.scratch/`. Keep drafts and handoffs separate.
+Run JavaScript experiments with Bun unless the behavior or tool being tested requires Node.js.
+
 ## Validation Discipline
 
 - Run the narrowest reliable checks first, then broaden only when risk justifies it.
