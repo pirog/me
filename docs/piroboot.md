@@ -1,7 +1,11 @@
 # Piroboot
 
-the full option reference and host behavior for [`boot.sh`](./boot.sh).
-start with the [README](./README.md#quickstart) for first-time setup and the steps after bootstrap.
+the full option reference and host behavior for [`boot.sh`](../boot.sh).
+start with the [README](../README.md#quickstart) for first-time setup and the steps after bootstrap.
+
+- [usage](#usage)
+- [bootstrap behavior](#bootstrap-behavior)
+- [CLI options](#cli-options)
 
 ## usage
 

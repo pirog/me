@@ -3,10 +3,10 @@ import { mkdtemp, mkdir, rm, writeFile } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 
-import pluginSourceDigest from '../utils/plugin-source-digest.js';
+import pluginSourceDigest from './plugin-source-digest.js';
 
-describe('utils/plugin-source-digest', () => {
-  it('tracks source content regardless of extension and ignores generated output', async () => {
+describe('setup/plugin-source-digest', () => {
+  it('should track source content regardless of extension and ignore generated output', async () => {
     const source = await mkdtemp(path.join(os.tmpdir(), 'me-plugin-digest-'));
     try {
       await mkdir(path.join(source, 'dist'));

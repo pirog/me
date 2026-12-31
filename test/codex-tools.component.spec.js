@@ -39,6 +39,10 @@ describe('package.json Codex Tools integration', () => {
       for (const manifest of ['agent.yaml', 'setup-host.yaml', 'setup-agent.yaml']) {
         await writeFile(path.join(target, manifest), 'superseded root manifest');
       }
+      for (const directory of ['lib', 'utils']) {
+        await mkdir(path.join(target, directory));
+        await writeFile(path.join(target, directory, 'old.js'), 'retired module');
+      }
       await mkdir(path.join(target, 'bin'));
       await writeFile(path.join(target, 'bin', 'aisync.js'), 'retired sync command');
       await mkdir(path.join(target, 'automations'));
@@ -66,6 +70,8 @@ describe('package.json Codex Tools integration', () => {
             'AUTOMATIONS.yaml',
             'automations',
             'bin',
+            'lib',
+            'utils',
             'agent.yaml',
             'setup-host.yaml',
             'setup-agent.yaml',
@@ -82,6 +88,8 @@ describe('package.json Codex Tools integration', () => {
         'AUTOMATIONS.yaml',
         'automations',
         'bin',
+        'lib',
+        'utils',
         'agent.yaml',
         'setup-host.yaml',
         'setup-agent.yaml',

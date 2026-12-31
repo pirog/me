@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict';
 import path from 'node:path';
 
-import codexConfigPaths from '../utils/codex-config-paths.js';
+import codexConfigPaths from './codex-config-paths.js';
 
-describe('utils/codex-config-paths', () => {
+describe('codex/codex-config-paths', () => {
   it('should use the supplied home and ignore retired Stow controls', () => {
     assert.deepEqual(codexConfigPaths('/tmp/setup-home', { TANAAB_STOW_TARGET: '/tmp/other' }), {
       localPath: '/tmp/setup-home/.codex/config.local.toml',

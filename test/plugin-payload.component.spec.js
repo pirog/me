@@ -33,9 +33,9 @@ const referencedContent = [
 ];
 const accountPolicyFiles = [
   'hooks/hooks.json',
-  'lib/account-policy.js',
-  'lib/account-defaults.js',
-  'utils/validate-account-defaults.js',
+  'accounts/account-policy.js',
+  'accounts/account-defaults.js',
+  'accounts/validate-account-defaults.js',
   'scripts/account-binding-task.js',
   'references/account-binding.md',
   'references/account-policy.md',
@@ -49,6 +49,7 @@ describe('package.json plugin payload', () => {
   it('should keep managed plugin content fingerprintable for native hook trust', async () => {
     const entries = await collectEntries(repoRoot, packageJson.codexTools);
     for (const [relative, entry] of entries) {
+      assert.ok(!relative.endsWith('.spec.js'), `Test included in plugin cache: ${relative}`);
       assert.notEqual(entry.type, 'symlink', `Native hook trust rejects symlinks: ${relative}`);
     }
   });

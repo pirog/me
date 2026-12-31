@@ -15,12 +15,12 @@ import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { loadAgentModels } from './agent-models.js';
-import { checkCodexConfig, syncCodexConfig } from './codex-config-sync.js';
-import codexConfigPaths from '../utils/codex-config-paths.js';
-import isExpectedPluginOrigin from '../utils/is-expected-plugin-origin.js';
-import pluginSourceDigest from '../utils/plugin-source-digest.js';
-import stripStowSimulationNoise from '../utils/strip-stow-simulation-noise.js';
+import { loadAgentModels } from '../models/agent-models.js';
+import { checkCodexConfig, syncCodexConfig } from '../codex/codex-config-sync.js';
+import codexConfigPaths from '../codex/codex-config-paths.js';
+import isExpectedPluginOrigin from './is-expected-plugin-origin.js';
+import pluginSourceDigest from './plugin-source-digest.js';
+import stripStowSimulationNoise from './strip-stow-simulation-noise.js';
 
 const LOCAL_MARKETPLACE = 'pirostore';
 const DEFAULT_ROOT = fileURLToPath(new URL('../', import.meta.url));

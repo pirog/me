@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 
-import { deepMerge } from '../utils/deep-merge.js';
+import { deepMerge } from './deep-merge.js';
 
-describe('utils/deep-merge', () => {
+describe('codex/deep-merge', () => {
   it('should merge nested objects with local values winning', () => {
     assert.deepEqual(
       deepMerge(

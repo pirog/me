@@ -1,4 +1,4 @@
-import { accountPolicy } from '../lib/account-policy.js';
+import { accountPolicy } from '../accounts/account-policy.js';
 
 try {
   process.stdout.write(await accountPolicy(process.env.PLUGIN_DATA));

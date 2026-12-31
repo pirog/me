@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 
-import stripStowSimulationNoise from '../utils/strip-stow-simulation-noise.js';
+import stripStowSimulationNoise from './strip-stow-simulation-noise.js';
 
-describe('utils/strip-stow-simulation-noise', () => {
+describe('setup/strip-stow-simulation-noise', () => {
   it('should treat a cancelled restow pair as an unchanged layout', () => {
     assert.equal(
       stripStowSimulationNoise(

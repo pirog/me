@@ -1,10 +1,10 @@
-# Codex example
+# bind the pirog profile in Codex
 
 bootstrap the checked-out pirog profile and install the packaged Agent System plugin in disposable
 Codex state. check binding, setup, packaged hook output, and model routing without a model login.
 
 repeated installation must leave setup unchanged. automation checks use a project-lookup fixture
-to inspect the disabled smoke test and enabled update and intake declarations, including the missing native
+to inspect the disabled smoke test and enabled update, Cloud Canon and intake declarations, including the missing native
 intake chat, without creating schedules. native hook approval, interactive skill use, intake
 activation, and scheduled execution require separate desktop validation.
 
@@ -21,7 +21,7 @@ test -L "$HOME/.codex/AGENTS.md"
 test -L "$HOME/.codex/plugins/piroplugin"
 
 # should install and enable the packaged agent system plugin
-set -o pipefail
+set -eo pipefail
 mkdir -p "$TMPDIR/package"
 tar -xzf "$AGENT_SYSTEM_PACKAGE" -C "$TMPDIR/package"
 codex-tools install "$TMPDIR/package/package" --json \
@@ -35,14 +35,14 @@ test -s "$(jq -r .cachePath "$TMPDIR/cache.json")/skills/codex-binding/SKILL.md"
 
 ```bash
 # should preview the actual pirog manifest without creating a binding
-set -o pipefail
+set -eo pipefail
 runtime="$(jq -r .cachePath "$TMPDIR/cache.json")/dist/codex/codex-runtime.js"
 node "$runtime" binding preview --workspace "$GITHUB_WORKSPACE" \
   | jq -e --arg workspace "$GITHUB_WORKSPACE" '.status == "ready" and .workspaceDir == $workspace and .manifest.status == "valid" and .manifest.agentId == "pirog"'
 test ! -e "$TMPDIR/plugin-data/workspace-binding.json"
 
 # should persist and inspect the confirmed pirog workspace binding
-set -o pipefail
+set -eo pipefail
 runtime="$(jq -r .cachePath "$TMPDIR/cache.json")/dist/codex/codex-runtime.js"
 node "$runtime" binding bind --plugin-data "$TMPDIR/plugin-data" --workspace "$GITHUB_WORKSPACE" --confirm \
   | jq -e '.status == "bound"'
@@ -50,29 +50,44 @@ node "$runtime" binding inspect --plugin-data "$TMPDIR/plugin-data" \
   | jq -e --arg workspace "$GITHUB_WORKSPACE" '.status == "bound" and .binding.workspaceDir == $workspace and .preview.manifest.status == "valid" and .preview.manifest.agentId == "pirog"'
 
 # should enroll the 1password credential for the bound workspace
-set -o pipefail
+set -eo pipefail
 runtime="$(jq -r .cachePath "$TMPDIR/cache.json")/dist/codex/codex-runtime.js"
 node "$runtime" credentials set op --plugin-data "$TMPDIR/plugin-data" --from-env </dev/null \
   | jq -e '.status == "healthy" and .code == "codex-op-binding-ready"'
 
 # should apply host setup before the configured agent setup steps
-set -o pipefail
+set -eo pipefail
 runtime="$(jq -r .cachePath "$TMPDIR/cache.json")/dist/codex/codex-runtime.js"
 env -u OP_SERVICE_ACCOUNT_TOKEN RUNNER_DEBUG=1 node "$runtime" setup install --plugin-data "$TMPDIR/plugin-data" </dev/null \
-  | tee "$TMPDIR/setup-install.json" \
-  | jq -e 'if .status == "requires-native-app-sync" and [.outcomes[] | select(.component == "setup") | .stepId] == ["brewfile", "dotfiles", "codex-config", "piroplugin", "tanaab-plugin", "agent-system-plugin"] and all(.outcomes[] | select(.component == "setup"); .code == "setup-applied" or .code == "setup-unchanged") and any(.outcomes[]; .component == "instance-identity" and .code == "instance-identity-ready" and (.status == "created" or .status == "unchanged")) then true else error("setup install: \(.)") end'
+  | jq -e 'if
+      .status == "requires-native-app-sync" and
+      [.outcomes[] | select(.component == "setup") | .stepId] == ["brewfile", "dotfiles", "codex-config", "piroplugin", "tanaab-plugin", "agent-system-plugin"] and
+      all(.outcomes[] | select(.component == "setup"); .code == "setup-applied" or .code == "setup-unchanged") and
+      any(.outcomes[]; .component == "instance-identity" and .code == "instance-identity-ready" and (.status == "created" or .status == "unchanged"))
+    then true else error("setup install: \(.)") end'
 
 # should inspect healthy setup with intake awaiting native activation
-set -o pipefail
+set -eo pipefail
 runtime="$(jq -r .cachePath "$TMPDIR/cache.json")/dist/codex/codex-runtime.js"
 env -u OP_SERVICE_ACCOUNT_TOKEN RUNNER_DEBUG=1 node "$runtime" setup inspect --plugin-data "$TMPDIR/plugin-data" </dev/null \
-  | jq -e 'if .status == "inspected" and [.findings[] | select(.component == "setup") | .stepId] == ["brewfile", "dotfiles", "codex-config", "piroplugin", "tanaab-plugin", "agent-system-plugin"] and all(.findings[] | select(.component == "setup"); .component == "setup" and .code == "setup-healthy" and .status == "healthy") and .intake.code == "intake-activation-required" and any(.findings[]; .component == "instance-identity" and .code == "instance-identity-ready" and .status == "healthy") then true else error("setup inspect: \(.)") end'
+  | jq -e 'if
+      .status == "inspected" and
+      [.findings[] | select(.component == "setup") | .stepId] == ["brewfile", "dotfiles", "codex-config", "piroplugin", "tanaab-plugin", "agent-system-plugin"] and
+      all(.findings[] | select(.component == "setup"); .component == "setup" and .code == "setup-healthy" and .status == "healthy") and
+      .intake.code == "intake-activation-required" and
+      any(.findings[]; .component == "instance-identity" and .code == "instance-identity-ready" and .status == "healthy")
+    then true else error("setup inspect: \(.)") end'
 
 # should reuse the enrolled credential and leave repeated setup installation unchanged
-set -o pipefail
+set -eo pipefail
 runtime="$(jq -r .cachePath "$TMPDIR/cache.json")/dist/codex/codex-runtime.js"
 env -u OP_SERVICE_ACCOUNT_TOKEN RUNNER_DEBUG=1 node "$runtime" setup install --plugin-data "$TMPDIR/plugin-data" </dev/null \
-  | jq -e 'if .status == "requires-native-app-sync" and [.outcomes[] | select(.component == "setup") | .stepId] == ["brewfile", "dotfiles", "codex-config", "piroplugin", "tanaab-plugin", "agent-system-plugin"] and all(.outcomes[] | select(.component == "setup"); .code == "setup-unchanged") and any(.outcomes[]; .component == "instance-identity" and .code == "instance-identity-ready" and .status == "unchanged") then true else error("setup convergence: \(.)") end'
+  | jq -e 'if
+      .status == "requires-native-app-sync" and
+      [.outcomes[] | select(.component == "setup") | .stepId] == ["brewfile", "dotfiles", "codex-config", "piroplugin", "tanaab-plugin", "agent-system-plugin"] and
+      all(.outcomes[] | select(.component == "setup"); .code == "setup-unchanged") and
+      any(.outcomes[]; .component == "instance-identity" and .code == "instance-identity-ready" and .status == "unchanged")
+    then true else error("setup convergence: \(.)") end'
 
 # should generate configuration through focused setup repair
 cd "$GITHUB_WORKSPACE"
@@ -83,7 +98,7 @@ TANAAB_CODEX_CONFIG_SHARED="$TMPDIR/config/shared.toml" TANAAB_CODEX_CONFIG_LOCA
 test -s "$TMPDIR/config/output.toml"
 
 # should load pirog identity through the packaged session start hook
-set -o pipefail
+set -eo pipefail
 plugin_root=$(jq -r .cachePath "$TMPDIR/cache.json")
 printf '%s\n' '{"hook_event_name":"SessionStart","source":"startup"}' \
   | PLUGIN_DATA="$TMPDIR/plugin-data" PLUGIN_ROOT="$plugin_root" node "$plugin_root/dist/codex/codex-runtime.js" session-start \
@@ -92,7 +107,7 @@ printf '%s\n' '{"hook_event_name":"SessionStart","source":"startup"}' \
 test -s "$GITHUB_WORKSPACE/assets/icon-large-circle.png"
 
 # should expose model routing through the packaged hook
-set -o pipefail
+set -eo pipefail
 plugin_root=$(jq -r .cachePath "$TMPDIR/cache.json")
 printf '%s\n' '{"hook_event_name":"SessionStart","source":"startup"}' \
   | PLUGIN_DATA="$TMPDIR/plugin-data" PLUGIN_ROOT="$plugin_root" node "$plugin_root/dist/codex/codex-runtime.js" session-start \
@@ -100,15 +115,22 @@ printf '%s\n' '{"hook_event_name":"SessionStart","source":"startup"}' \
   | jq -e '.routingRuntime.argvPrefix[-1] == "model-routing" and (.binding.context.capabilities | index("agent-system-model-routing") != null)'
 
 # should match generated configuration defaults to the packaged model projection
-set -o pipefail
+set -eo pipefail
 runtime="$(jq -r .cachePath "$TMPDIR/cache.json")/dist/codex/codex-runtime.js"
 printf '%s\n' '{"action":"inspect"}' | node "$runtime" model-routing --plugin-data "$TMPDIR/plugin-data" \
   | tee "$TMPDIR/routing.json" | jq -e '.status == "available"'
 cd "$GITHUB_WORKSPACE"
-bun -e 'import assert from "node:assert/strict"; import {loadAgentModels} from "./lib/agent-models.js"; import config from "./utils/agent-models-config.js"; const routing = await Bun.file(process.env.TMPDIR + "/routing.json").json(); const defaults = config(await loadAgentModels()); assert.deepEqual(defaults, {model: routing.profiles.default.model, model_reasoning_effort: routing.profiles.default.thinking});'
+bun -e '
+  import assert from "node:assert/strict";
+  import {loadAgentModels} from "./models/agent-models.js";
+  import config from "./models/agent-models-config.js";
+  const routing = await Bun.file(process.env.TMPDIR + "/routing.json").json();
+  const defaults = config(await loadAgentModels());
+  assert.deepEqual(defaults, {model: routing.profiles.default.model, model_reasoning_effort: routing.profiles.default.thinking});
+'
 
 # should resolve each configured work profile without applying a session change
-set -o pipefail
+set -eo pipefail
 runtime="$(jq -r .cachePath "$TMPDIR/cache.json")/dist/codex/codex-runtime.js"
 for tier in low medium high; do
   jq -n --arg tier "$tier" \
@@ -119,7 +141,7 @@ for tier in low medium high; do
 done
 
 # should preserve the other profile value under independent explicit overrides
-set -o pipefail
+set -eo pipefail
 runtime="$(jq -r .cachePath "$TMPDIR/cache.json")/dist/codex/codex-runtime.js"
 for override in '{"model":"explicit-model"}' '{"effort":"medium"}'; do
   jq -n --argjson override "$override" \
@@ -130,7 +152,7 @@ for override in '{"model":"explicit-model"}' '{"effort":"medium"}'; do
 done
 
 # should retain unresolved reasoning when explicitly selecting the default
-set -o pipefail
+set -eo pipefail
 runtime="$(jq -r .cachePath "$TMPDIR/cache.json")/dist/codex/codex-runtime.js"
 jq -n \
   '{action: "resolve", context: "No defensible tier in this fixture.", assessment: {complexity: "unset", reason: "Insufficient complexity evidence."}, fallback: "default"}' \
@@ -139,10 +161,15 @@ jq -n \
     '.status == "unresolved" and .profile == "default" and .candidate == $inspected[0].profiles.default and .reason == "Insufficient complexity evidence."'
 
 # should require native chat reconciliation without activating schedules
-set -o pipefail
+set -eo pipefail
 runtime="$(jq -r .cachePath "$TMPDIR/cache.json")/dist/codex/codex-runtime.js"
 cd "$GITHUB_WORKSPACE"
-bun -e 'import {loadAgentModels} from "./lib/agent-models.js"; import config from "./utils/agent-models-config.js"; const defaults = config(await loadAgentModels()); await Bun.write(process.env.CODEX_HOME + "/config.toml", `model = ${JSON.stringify(defaults.model)}\nmodel_reasoning_effort = ${JSON.stringify(defaults.model_reasoning_effort)}\n`);'
+bun -e '
+  import {loadAgentModels} from "./models/agent-models.js";
+  import config from "./models/agent-models-config.js";
+  const defaults = config(await loadAgentModels());
+  await Bun.write(process.env.CODEX_HOME + "/config.toml", `model = ${JSON.stringify(defaults.model)}\nmodel_reasoning_effort = ${JSON.stringify(defaults.model_reasoning_effort)}\n`);
+'
 jq -n --arg workspace "$GITHUB_WORKSPACE" \
   '{projects: {schemaVersion: 2, projects: [{projectId: "me-fixture", projectKind: "local", hostId: "local", path: $workspace}]}, threads: [], nativeInventory: {schemaVersion: 4, threads: [], pinnedThreads: [], sections: [], unavailableHosts: [], unavailableSources: []}}' > "$TMPDIR/automation-lookups.json"
 node "$runtime" automations list --plugin-data "$TMPDIR/plugin-data" < "$TMPDIR/automation-lookups.json" \
@@ -152,13 +179,18 @@ node "$runtime" automations list --plugin-data "$TMPDIR/plugin-data" < "$TMPDIR/
       any(.jobs[]; .id == "github-issue-assignment" and .enabled and .declared and .applicable and .nativeId == null) and
       any(.jobs[]; .id == "smoke-test" and .enabled == false and .declared and .applicable and .nativeId == null) and
       any(.jobs[]; .id == "system-update" and .enabled and .declared and .applicable and .nativeId == null) and
-      all([{id: "github-issue-assignment", name: "ISSUE ASSIGNMENTS"}, {id: "system-update", name: "SYSTEM UPDATE"}][]; . as $thread |
+      any(.jobs[]; .id == "cloud-canon-skills" and .enabled and .declared and .applicable and .nativeId == null) and
+      all([
+        {id: "cloud-canon-skills", name: "CLOUD CANON SKILLS"},
+        {id: "github-issue-assignment", name: "ISSUE ASSIGNMENTS"},
+        {id: "system-update", name: "SYSTEM UPDATE"}
+      ][]; . as $thread |
         any($plan.findings[]; .id == $thread.id and .code == "automation-thread-sync-required") and
         any($plan.conversations[]; .id == $thread.id and .name == $thread.name and .routing == "per-automation" and .nativeId == null))
     then true else error("automation plan: \(.)") end'
 
 # should leave native state untouched during repeated automation inspection
-set -o pipefail
+set -eo pipefail
 runtime="$(jq -r .cachePath "$TMPDIR/cache.json")/dist/codex/codex-runtime.js"
 node "$runtime" automations inspect --plugin-data "$TMPDIR/plugin-data" < "$TMPDIR/automation-lookups.json" \
   | jq -e --slurpfile prior "$TMPDIR/automation-plan.json" 'if

@@ -4,7 +4,7 @@ import { lstat, mkdir, open, realpath, rename, rm } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { validateAccountDefaults } from '../utils/validate-account-defaults.js';
+import { validateAccountDefaults } from './validate-account-defaults.js';
 
 const limit = 8192;
 const pluginRoot = fileURLToPath(new URL('../', import.meta.url));

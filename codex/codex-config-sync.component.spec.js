@@ -20,10 +20,10 @@ import {
   GENERATED_MARKER,
   syncCodexConfig,
   validatePortableSharedConfig,
-} from '../lib/codex-config-sync.js';
-import { loadAgentModels } from '../lib/agent-models.js';
-import agentModelsConfig from '../utils/agent-models-config.js';
-import { deepMerge } from '../utils/deep-merge.js';
+} from './codex-config-sync.js';
+import { loadAgentModels } from '../models/agent-models.js';
+import agentModelsConfig from '../models/agent-models-config.js';
+import { deepMerge } from './deep-merge.js';
 
 const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -43,7 +43,7 @@ async function tempConfigPaths() {
   };
 }
 
-describe('lib/codex-config-sync', () => {
+describe('codex/codex-config-sync', () => {
   afterEach(async () => {
     await Promise.all(
       temporaryRoots.splice(0).map((root) => rm(root, { recursive: true, force: true })),

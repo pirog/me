@@ -9,9 +9,9 @@ import {
   accountDefaultsFailure,
   inspectAccountDefaults,
   saveAccountDefaults,
-} from '../lib/account-defaults.js';
-import { accountPolicy } from '../lib/account-policy.js';
-import { validateAccountDefaults } from '../utils/validate-account-defaults.js';
+} from './account-defaults.js';
+import { accountPolicy } from './account-policy.js';
+import { validateAccountDefaults } from './validate-account-defaults.js';
 
 const run = promisify(execFile);
 const root = path.resolve(import.meta.dirname, '..');

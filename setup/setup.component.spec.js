@@ -14,8 +14,8 @@ import {
 import os from 'node:os';
 import path from 'node:path';
 
-import { runSetup } from '../lib/setup.js';
-import { GENERATED_MARKER } from '../lib/codex-config-sync.js';
+import { runSetup } from './setup.js';
+import { GENERATED_MARKER } from '../codex/codex-config-sync.js';
 
 // Run the real package scripts while keeping dependency installation inside the fixture a no-op.
 async function stubPluginDependencies(bin, source, scripts = {}) {
@@ -57,7 +57,7 @@ esac
   );
 }
 
-describe('lib/setup', () => {
+describe('setup/setup', () => {
   it('should delegate the build-bearing plugin repair to sync once and stamp only successful work', async () => {
     const home = await mkdtemp(path.join(os.tmpdir(), 'me-sync-home-'));
     const root = path.join(home, 'tanaab', 'me');

@@ -1,5 +1,10 @@
 ## {{ UNRELEASED_VERSION }} - [{{ UNRELEASED_DATE }}]({{ UNRELEASED_LINK }})
 
+### bug fixes
+
+- restored `piro-skill-author` with Canon 1.0’s Skill Advisor and kept the existing `piro-*` names and artwork. [#222](https://github.com/pirog/me/issues/222)
+- added a nightly check for duplicate Cloud Canon skills in local Codex. saved exclusions survive config regeneration. [#212](https://github.com/pirog/me/pull/212)
+
 ## v1.1.0 - [November 22, 2026](https://github.com/pirog/me/releases/tag/v1.1.0)
 
 ### new features

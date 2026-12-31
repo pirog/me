@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 
-import { stringifyToml } from '../utils/toml-stringify.js';
+import { stringifyToml } from './toml-stringify.js';
 
-describe('utils/toml-stringify', () => {
+describe('codex/toml-stringify', () => {
   it('should render root scalars and nested tables deterministically', () => {
     assert.equal(
       stringifyToml({
