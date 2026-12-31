@@ -52,7 +52,7 @@ complexity level. a resolved choice is a preview and should leave the session al
 ```bash
 # should preview each requested tier without applying it
 for tier in low medium high; do
-  jq -n --arg tier "$tier" -f request.jq | jq --arg tier "$tier" '.evidence = {complexity:$tier, source:"user"}' |
+  jq -n -L . --arg tier "$tier" 'include "request"; explicit_tier($tier)' |
     node "$TMPDIR/runtime.js" model-routing --plugin-data "$TMPDIR/data" |
     jq -e --arg tier "$tier" --slurpfile saved "$TMPDIR/profiles.json" '
       .status == "resolved" and .candidate == $saved[0].profiles[$tier] and
@@ -65,13 +65,13 @@ tier's effort, and changing the effort should preserve its model.
 
 ```bash
 # should honor an explicit model without changing the effort
-jq -n --arg tier medium -f request.jq | jq '.overrides = {model:"explicit-model"}' |
+jq -n -L . 'include "request"; request("medium") + {overrides:{model:"explicit-model"}}' |
   node "$TMPDIR/runtime.js" model-routing --plugin-data "$TMPDIR/data" |
   jq -e --slurpfile saved "$TMPDIR/profiles.json" '
     .candidate.model == "explicit-model" and .candidate.thinking == $saved[0].profiles.medium.thinking'
 
 # should honor an explicit effort without changing the model
-jq -n --arg tier medium -f request.jq | jq '.overrides = {effort:"medium"}' |
+jq -n -L . 'include "request"; request("medium") + {overrides:{effort:"medium"}}' |
   node "$TMPDIR/runtime.js" model-routing --plugin-data "$TMPDIR/data" |
   jq -e --slurpfile saved "$TMPDIR/profiles.json" '
     .candidate.thinking == "medium" and .candidate.model == $saved[0].profiles.medium.model'

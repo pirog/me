@@ -42,12 +42,12 @@ env -u PIROME_PAYLOAD_DIR GIT_CONFIG_GLOBAL="$TMPDIR/gitconfig" "$TMPDIR/piroboo
 test "$(git -C "$HOME/tanaab/me" remote get-url origin)" = git@github.com:pirog/me.git
 
 # should install a complete checkout
-cd "$HOME/tanaab/me"
-test -d .git
-test -f boot.sh
-test -f Brewfile
-test -d dotfiles
-test -f .codex-plugin/plugin.json
+checkout="$HOME/tanaab/me"
+test -d "$checkout/.git"
+test -f "$checkout/boot.sh"
+test -f "$checkout/Brewfile"
+test -d "$checkout/dotfiles"
+test -f "$checkout/.codex-plugin/plugin.json"
 ```
 
 publish a file upstream. the next run should bring that file into the clean checkout.
