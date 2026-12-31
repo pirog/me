@@ -8,7 +8,7 @@ metadata:
   tags: [communication]
   status: needs-review
   openclaw:
-    emoji: '🧩'
+    emoji: '💚'
     homepage: 'https://github.com/pirog/me/tree/main/skills/feedback-reply'
 ---
 

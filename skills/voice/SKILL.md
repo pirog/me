@@ -8,7 +8,7 @@ metadata:
   tags: [writing]
   status: needs-review
   openclaw:
-    emoji: '🗣️'
+    emoji: '💚'
     homepage: 'https://github.com/pirog/me/tree/main/skills/voice'
 ---
 

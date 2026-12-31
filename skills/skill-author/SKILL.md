@@ -8,7 +8,7 @@ metadata:
   tags: [skills]
   status: needs-review
   openclaw:
-    emoji: '🛠️'
+    emoji: '💚'
     homepage: https://github.com/pirog/me/tree/main/skills/skill-author
     requires:
       bins:
@@ -50,7 +50,7 @@ locate `$tanaab-skill-advisor` in the installed catalog. read its instructions a
 pass the request, target, mode and preview choice to Skill Advisor with these project defaults. let it select the type, guides and templates and use `$tanaab-render-model-template` from the same Canon revision.
 
 - set `metadata.org` to `pirog`, namespace to `piro` and container to `codex-plugin`. use `piro-<id>` for the public name, `skills/<id>/` for the folder and `https://github.com/pirog/me/tree/main/skills/<id>` for the homepage.
-- preserve existing prompts, icons, colors and OpenClaw emojis. for new skills, use a task-specific emoji and display name, Pirobased descriptions, a prompt naming `$piro-<id>` and `brand_color: '#db2777'`.
+- use 💚 for `metadata.openclaw.emoji` and the README title on every piro skill. preserve existing prompts, icons and colors. for new skills, use a task-specific display name, Pirobased descriptions, a prompt naming `$piro-<id>` and `brand_color: '#db2777'`.
 - copy this wrapper’s [small icon](./assets/composer-icon.svg) and [large icon](./assets/icon-large.png) into the new skill as regular files. use those same relative paths in `agents/openai.yaml`.
 
 ## Verification

@@ -4,7 +4,7 @@ model-template-partials: [readme-skill.md.mtpl.txt]
 model-template-instructions: https://github.com/tanaabased/canon/blob/main/skills/render-model-template/SKILL.md#workflow
 -->
 
-<h1 align="center">🔁 Issue Assessment</h1>
+<h1 align="center">💚 Issue Assessment</h1>
 
 <p align="center">
   <img src="./assets/composer-icon.svg" alt="Pirobased Issue Assessment" width="180" />
