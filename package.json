@@ -27,7 +27,7 @@
     "lint:shellcheck": "shellcheck boot.sh",
     "test": "bun run test:unit && bun run test:component",
     "test:unit": "bunx --bun mocha \"{accounts,codex,models,setup,test}/**/*.spec.js\" --exclude \"**/*.component.spec.js\"",
-    "test:component": "bunx --bun mocha \"{accounts,codex,models,setup,test}/**/*.component.spec.js\""
+    "test:component": "bunx --bun mocha boot.component.spec.js \"{accounts,codex,models,setup,test}/**/*.component.spec.js\""
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

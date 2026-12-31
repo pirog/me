@@ -27,6 +27,8 @@ piroboot \
 piroboot --help
 ```
 
+see the [input preview](../examples/inputs/README.md) to check your selections before installing.
+
 ## bootstrap behavior
 
 [Bootbox](https://github.com/tanaabased/bootbox) prepares the prerequisites before `me` applies its
@@ -36,6 +38,8 @@ on installed [`agentbox`](https://github.com/tanaabased/agentbox) hosts, `me` sk
 Tailscale desktop apps but retains the beta 1Password CLI. any host with the Homebrew `tailscale`
 formula also skips `tailscale-app` to preserve its existing service. a source checkout alone does
 not qualify as an installed Agentbox host.
+
+follow the CI walkthroughs for [default setup](../examples/defaults/README.md), [Agentbox](../examples/agentbox/README.md), [checkout updates](../examples/payload/README.md) and [plugin links](../examples/tanaab/README.md).
 
 ## CLI options
 

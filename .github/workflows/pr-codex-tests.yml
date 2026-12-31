@@ -32,7 +32,7 @@ jobs:
         uses: tanaabased/actions/test-discovery@v1
         with:
           patterns: |
-            examples/codex/README.md
+            examples/codex/*.md
   # /model-template-partial
 
   codex:
@@ -74,7 +74,7 @@ jobs:
       - name: Refresh Homebrew when needed
         shell: bash
         run: HOMEBREW_NO_AUTO_UPDATE= brew update-if-needed
-      - name: Run Leia-backed example
+      - name: Bind the Codex profile
         uses: tanaabased/actions/run-leia@v1
         env:
           AGENT_SYSTEM_PACKAGE: ${{ steps.openclaw.outputs.agent-system-artifact-path }}
@@ -85,6 +85,30 @@ jobs:
           OP_SERVICE_ACCOUNT_TOKEN: ${{ secrets.PIROKEY }}
         with:
           scenarios: examples/codex/README.md
+          shell: bash
+          stdin: 'true'
+          retry: '0'
+      - name: Check Codex routing
+        uses: tanaabased/actions/run-leia@v1
+        env:
+          AGENT_SYSTEM_PACKAGE: ${{ steps.openclaw.outputs.agent-system-artifact-path }}
+          CODEX_HOME: ${{ runner.temp }}/codex-routing
+          NO_COLOR: '1'
+          PIROME_PAYLOAD_DIR: ${{ github.workspace }}
+        with:
+          scenarios: examples/codex/routing.md
+          shell: bash
+          stdin: 'true'
+          retry: '0'
+      - name: Check Codex automations
+        uses: tanaabased/actions/run-leia@v1
+        env:
+          AGENT_SYSTEM_PACKAGE: ${{ steps.openclaw.outputs.agent-system-artifact-path }}
+          CODEX_HOME: ${{ runner.temp }}/codex-automations
+          NO_COLOR: '1'
+          PIROME_PAYLOAD_DIR: ${{ github.workspace }}
+        with:
+          scenarios: examples/codex/automations.md
           shell: bash
           stdin: 'true'
           retry: '0'

@@ -38,7 +38,7 @@ run tests before lint. leave the [bootstrap](./.github/workflows/pr-examples-tes
 
 reviewers select the other examples with `ci:agentbox`, `ci:codex`, `ci:defaults`, `ci:openclaw`, `ci:payload` and `ci:tanaab`. add `ci:discovery-done` separately, last. pushes rerun that selection, so recheck the whole diff each time. remove the marker before changing groups. if none apply, explain why and leave it off.
 
-when in doubt, select all six. if discovery breaks, use **Run workflow** on all three example workflows for the same trusted branch and verify all seven jobs ran at the expected commit.
+when in doubt, select all six. if discovery breaks, use **Run workflow** on all three example workflows for the same trusted branch and verify all seven example jobs ran at the expected commit. the Codex job covers [binding](./examples/codex/README.md), [routing](./examples/codex/routing.md) and [automation previews](./examples/codex/automations.md) separately.
 
 <!-- model-template-partial: contributing-guides.md.mtpl.txt -->
 
@@ -46,7 +46,7 @@ when in doubt, select all six. if discovery breaks, use **Run workflow** on all 
 
 | concern       | category | applies to                | guide                                                                                                                                                                                                |
 | ------------- | -------- | ------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Leia examples | tests    | `examples/*/README.md`    | [docs/contributing/leia.md](docs/contributing/leia.md) <!-- https://github.com/tanaabased/canon/blob/2fd171ed87656d22703267c1320741000f351fd4/guides/test-leia-scenario.md -->                       |
+| Leia examples | tests    | `examples/*/*.md`         | [docs/contributing/leia.md](docs/contributing/leia.md) <!-- https://github.com/tanaabased/canon/blob/2fd171ed87656d22703267c1320741000f351fd4/guides/test-leia-scenario.md -->                       |
 | workflows     | CI       | `.github/workflows/*.yml` | [docs/contributing/github-workflow.md](docs/contributing/github-workflow.md) <!-- https://github.com/tanaabased/canon/blob/2fd171ed87656d22703267c1320741000f351fd4/guides/ci-github-workflow.md --> |
 
 for other changes, follow the repository instructions and nearby examples.
