@@ -79,12 +79,11 @@ the installed plugin must expose them before the bound workspace selects them. s
 
 ## automations
 
-| work                                                     | source and purpose                                                                                                                                                                                 |
-| -------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| issue assignments                                        | Agent System creates intake from `github.issue-assignment` policy; activate and reconcile it through Install.                                                                                      |
-| [`⬇️ SYSTEM UPDATE`](../references/updates.md)           | safe updates to Agent System, Canon, and Me at 23:00 local time, with a verdict and installed-state report in `REPORTS` / `SYSTEM UPDATE`.                                                         |
-| [`CLOUD CANON SKILLS`](../prompts/cloud-canon-skills.md) | at 00:30 New York time, disable duplicate Cloud Canon skill paths locally. after a Cloud update, new paths can load until the next run. check with `bun scripts/reconcile-cloud-canon.js --check`. |
-| `smoke-test`                                             | disabled; a 15-minute schedule for an explicitly authorized validation window.                                                                                                                     |
+| work                                           | source and purpose                                                                                                                                  |
+| ---------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
+| issue assignments                              | Agent System creates intake from `github.issue-assignment` policy; activate and reconcile it through Install.                                       |
+| [`⬇️ SYSTEM UPDATE`](../references/updates.md) | updates Agent System, Canon, and Me at 23:00 local time, disables duplicate Cloud Canon skills locally, and reports in `REPORTS` / `SYSTEM UPDATE`. |
+| `smoke-test`                                   | disabled; a 15-minute schedule for an explicitly authorized validation window.                                                                      |
 
 edit [automation settings](../.agent-system/automations.yml) or their [prompts](../prompts/).
 the [profile](../.agent-system/agent.yaml) references those settings, but issue intake is generated
@@ -114,6 +113,9 @@ for task selection and fallback, and the [cheat sheet](#cheat-sheet) for applyin
 when regenerating Codex settings, `config.local.toml` wins for matching skill names or paths.
 saved Cloud Canon path exclusions take precedence even if you enable the same path locally.
 unmatched Codex preferences survive. to clear a saved preference, remove it from both places.
+
+after a Cloud Canon update, new skill paths can load until the next `SYSTEM UPDATE`.
+check the current exclusions without changing them with `bun scripts/reconcile-cloud-canon.js --check`.
 
 ## cheat sheet
 

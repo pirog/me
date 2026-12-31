@@ -1,7 +1,21 @@
 ## {{ UNRELEASED_VERSION }} - [{{ UNRELEASED_DATE }}]({{ UNRELEASED_LINK }})
 
-- added a nightly check for duplicate Cloud Canon skills in local Codex that keeps them disabled across config regeneration. [#212](https://github.com/pirog/me/pull/212)
-- restored `$piro-skill-author` with Canon 1.0’s Skill Advisor and kept the existing `piro-*` names and artwork. [#222](https://github.com/pirog/me/issues/222)
+### new features
+
+- added `psql` to the macOS setup through Homebrew’s `libpq`. [#209](https://github.com/pirog/me/pull/209)
+- added a nightly check to `SYSTEM UPDATE` that disables duplicate Cloud Canon skills in local Codex and reports the saved count. [#185](https://github.com/pirog/me/issues/185)
+
+### bug fixes
+
+- kept saved Cloud Canon exclusions and unrelated skill preferences when regenerating Codex settings. [#223](https://github.com/pirog/me/pull/223)
+- restored `$piro-skill-author` with Canon 1.0’s `$tanaab-skill-advisor` and kept all five `piro-*` skill names and artwork. [#222](https://github.com/pirog/me/issues/222)
+
+### improvements
+
+- added `@pirog` as an automatic assignee on pull requests opened through issue assignments. [845d480](https://github.com/pirog/me/commit/845d480)
+- changed review request polling to every 15 minutes without changing issue assignment polling. [ab89596](https://github.com/pirog/me/commit/ab89596)
+- moved the Piroboot guide and machine inventory to `docs/piroboot.md` and `docs/inventory.md`. [#223](https://github.com/pirog/me/pull/223)
+- updated the default Codex model to GPT-6.3 Astra and low-complexity tasks to GPT-6.2 Sol. [8370ab6](https://github.com/pirog/me/commit/8370ab6)
 
 ## v1.1.0 - [November 22, 2026](https://github.com/pirog/me/releases/tag/v1.1.0)
 

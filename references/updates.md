@@ -90,6 +90,19 @@ instance name shown in the card.
    binding, native denial, uncertain effects, or a shared prerequisite that cannot be
    verified. retain earlier verified work and never repeat an uncertain mutation.
 
+   after the refreshes, check for duplicate Cloud Canon skills on every run, even when
+   no plugin changed. the account-delivered package updates independently. apply the
+   same input checks to Me's `scripts/reconcile-cloud-canon.js` and its imports. from
+   the trusted Me checkout on merged `main`, run `bun scripts/reconcile-cloud-canon.js`
+   with native command authorization. this saves only local exclusions for the Cloud
+   copy through the Codex App Server. leave plugin enablement and ChatGPT Cloud alone.
+
+   record `updated` or `unchanged` and the current release's `savedExclusions`. on a
+   pre-write failure, report why no write was attempted. on `unverified`, the write may
+   have landed. report the reason and run only `bun scripts/reconcile-cloud-canon.js --check`.
+   `verified` confirms the exclusions. `needs-reconciliation` requires a fresh run.
+   never replay an uncertain write. continue independent work under the holds above.
+
 4. after eligible source pulls, dependency installs/builds and plugin/cache refreshes have
    completed or reached a recorded hold/failure, read and use the current Agent System
    Doctor → Install → Doctor skills against the trusted Me binding. the first Doctor
@@ -236,6 +249,8 @@ use the current run's evidence within the existing budget:
   use the installed identity, version, and resolved cache directory from the existing Codex Tools
   status evidence or its read-only status command after the input safety checks. keep the actual
   checkout name, including `openclaw-agent-system` in its path.
+  include the Cloud skill exclusion result and saved count under Canon, separately from
+  plugin sync. reflect a hold or failure in the Canon verdict and Notes even if sync passed.
 - **Identity** — use the verified GitHub login and effective Git author and committer identities.
   copy each identity verbatim into a Markdown code span, preserving the literal `<` and `>` around the email address.
   report the verified transport and observed Git signing status. distinguish signing configuration
@@ -302,6 +317,7 @@ in part.
 > - **Cache directory** `<resolved path>`
 > - **Sync** `<verified outcome>`
 > - **Hooks** `<trust status>`
+> - **Cloud skill exclusions** `<outcome and verified count when available>`
 >
 > ### ✅ Identity — verified
 >

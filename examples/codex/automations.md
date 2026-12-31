@@ -47,15 +47,14 @@ should be applicable to this profile and have no saved native ID.
 # should keep the smoke test disabled
 jq -e -L . 'include "automations"; declared("smoke-test"; false)' "$TMPDIR/plan.json"
 
-# should enable issue intake and both maintenance jobs
+# should enable issue intake and system updates
 jq -e -L . 'include "automations"; declared("github-issue-assignment"; true) and
-  declared("system-update"; true) and declared("cloud-canon-skills"; true)' "$TMPDIR/plan.json"
+  declared("system-update"; true)' "$TMPDIR/plan.json"
 
 # should request separate chats for intake and maintenance
 jq -e -L . 'include "automations";
   missing_thread("github-issue-assignment"; "ISSUE ASSIGNMENTS") and
-  missing_thread("system-update"; "SYSTEM UPDATE") and
-  missing_thread("cloud-canon-skills"; "CLOUD CANON SKILLS")' "$TMPDIR/plan.json"
+  missing_thread("system-update"; "SYSTEM UPDATE")' "$TMPDIR/plan.json"
 ```
 
 inspect the same desktop again. the plan should stay identical and there should
