@@ -1,4 +1,4 @@
-# defaults example
+# bootstrap a Mac with the default selections
 
 run `boot.sh` once, then inspect the resulting macOS runner. CI supplies the payload directory,
 1Password token, safe test SSH key, and force mode to exercise conflicting-key replacement.
@@ -27,6 +27,7 @@ test -n "$OP_SERVICE_ACCOUNT_TOKEN"
 mkdir -p "$HOME/.ssh"
 printf '%s\n' 'not-a-private-key' > "$HOME/.ssh/id_test"
 chmod 600 "$HOME/.ssh/id_test"
+set -eo pipefail
 boot.sh \
   --ssh-key 'omfsw2uztmi2xqpid5g3kiv6ba/id_test' \
   --force 2>&1 | tee "$TMPDIR/setup.log"

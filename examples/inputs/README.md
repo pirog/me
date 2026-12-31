@@ -1,4 +1,4 @@
-# inputs example
+# check bootstrap options before installation
 
 check help, defaults, validation, secret masking, and option/environment precedence without
 seeding a machine. the [defaults](../defaults/README.md), [payload](../payload/README.md), and
@@ -7,57 +7,55 @@ seeding a machine. the [defaults](../defaults/README.md), [payload](../payload/R
 ## Setup
 
 ```bash
-# should have prepared boot.sh on PATH
-command -v boot.sh >/dev/null
-
-# should prepare the example scratch directory
+# should capture the prepared wrapper’s help
 mkdir -p "$TMPDIR"
+boot.sh --help > "$TMPDIR/boot-help.txt"
 ```
 
 ## Testing
 
 ```bash
 # should show boot.sh usage
-boot.sh --help | grep -F "Usage:"
-boot.sh --help | grep -F "[NONINTERACTIVE=1]"
-boot.sh --help | grep -F "[CI=1]"
-boot.sh --help | grep -F "boot.sh [options]"
+grep -F "Usage:" "$TMPDIR/boot-help.txt"
+grep -F "[NONINTERACTIVE=1]" "$TMPDIR/boot-help.txt"
+grep -F "[CI=1]" "$TMPDIR/boot-help.txt"
+grep -F "boot.sh [options]" "$TMPDIR/boot-help.txt"
 
 # should document public options
-boot.sh --help | grep -F -- "--ssh-key"
-boot.sh --help | grep -F -- "--op-token"
-boot.sh --help | grep -F -- "--tanaab"
-boot.sh --help | grep -F -- "--version"
-boot.sh --help | grep -F -- "--debug"
-boot.sh --help | grep -F -- "--force"
-boot.sh --help | grep -F -- "--help"
-boot.sh --help | grep -F -- "--yes"
+grep -F -- "--ssh-key" "$TMPDIR/boot-help.txt"
+grep -F -- "--op-token" "$TMPDIR/boot-help.txt"
+grep -F -- "--tanaab" "$TMPDIR/boot-help.txt"
+grep -F -- "--version" "$TMPDIR/boot-help.txt"
+grep -F -- "--debug" "$TMPDIR/boot-help.txt"
+grep -F -- "--force" "$TMPDIR/boot-help.txt"
+grep -F -- "--help" "$TMPDIR/boot-help.txt"
+grep -F -- "--yes" "$TMPDIR/boot-help.txt"
 
 # should document public environment variables
-boot.sh --help | grep -F "PIROME_SSH_KEY      comma-separated list of 1password ssh keys"
-boot.sh --help | grep -F "PIROME_OP_TOKEN     1password service account token"
-boot.sh --help | grep -F "PIROME_TANAAB       comma-separated list of @tanaabased repository names"
-boot.sh --help | grep -F "PIROME_FORCE        set to a truthy value"
-boot.sh --help | grep -F "PIROME_DEBUG        set to a truthy value"
-boot.sh --help | grep -F "NONINTERACTIVE      installs without prompting for user input"
-boot.sh --help | grep -F "CI                  installs in CI mode"
+grep -F "PIROME_SSH_KEY      comma-separated list of 1password ssh keys" "$TMPDIR/boot-help.txt"
+grep -F "PIROME_OP_TOKEN     1password service account token" "$TMPDIR/boot-help.txt"
+grep -F "PIROME_TANAAB       comma-separated list of @tanaabased repository names" "$TMPDIR/boot-help.txt"
+grep -F "PIROME_FORCE        set to a truthy value" "$TMPDIR/boot-help.txt"
+grep -F "PIROME_DEBUG        set to a truthy value" "$TMPDIR/boot-help.txt"
+grep -F "NONINTERACTIVE      installs without prompting for user input" "$TMPDIR/boot-help.txt"
+grep -F "CI                  installs in CI mode" "$TMPDIR/boot-help.txt"
 
 # should keep hidden and removed inputs out of help
-if boot.sh --help | grep -F -- "--ssh-keys"; then exit 1; fi
-if boot.sh --help | grep -F "PIROME_SSH_KEYS"; then exit 1; fi
-if boot.sh --help | grep -F -- "--tanaabs"; then exit 1; fi
-if boot.sh --help | grep -F "PIROME_TANAABS"; then exit 1; fi
-if boot.sh --help | grep -F -- "--me"; then exit 1; fi
-if boot.sh --help | grep -F "PIROME_ME"; then exit 1; fi
-if boot.sh --help | grep -F "PIROME_PAYLOAD_DIR"; then exit 1; fi
-if boot.sh --help | grep -F "TANAAB_"; then exit 1; fi
+if grep -F -- "--ssh-keys" "$TMPDIR/boot-help.txt"; then exit 1; fi
+if grep -F "PIROME_SSH_KEYS" "$TMPDIR/boot-help.txt"; then exit 1; fi
+if grep -F -- "--tanaabs" "$TMPDIR/boot-help.txt"; then exit 1; fi
+if grep -F "PIROME_TANAABS" "$TMPDIR/boot-help.txt"; then exit 1; fi
+if grep -F -- "--me" "$TMPDIR/boot-help.txt"; then exit 1; fi
+if grep -F "PIROME_ME" "$TMPDIR/boot-help.txt"; then exit 1; fi
+if grep -F "PIROME_PAYLOAD_DIR" "$TMPDIR/boot-help.txt"; then exit 1; fi
+if grep -F "TANAAB_" "$TMPDIR/boot-help.txt"; then exit 1; fi
 
 # should show default input values
-boot.sh --help | grep -F -- "--ssh-key" | grep -F "[default: vmruk4ny353aly6tbom7z3v2hy/id_pirog,vmruk4ny353aly6tbom7z3v2hy/id_agentbox1]"
+grep -F -- "--ssh-key" "$TMPDIR/boot-help.txt" | grep -F "[default: vmruk4ny353aly6tbom7z3v2hy/id_pirog,vmruk4ny353aly6tbom7z3v2hy/id_agentbox1]"
 env -u PIROME_OP_TOKEN -u OP_SERVICE_ACCOUNT_TOKEN boot.sh --help | grep -F -- "--op-token" | grep -F "[default: none]"
-boot.sh --help | grep -F -- "--tanaab" | grep -F "[default: none]"
-boot.sh --help | grep -F -- "--debug" | grep -F "[default: off]"
-boot.sh --help | grep -F -- "--force" | grep -F "[default: off]"
+grep -F -- "--tanaab" "$TMPDIR/boot-help.txt" | grep -F "[default: none]"
+grep -F -- "--debug" "$TMPDIR/boot-help.txt" | grep -F "[default: off]"
+grep -F -- "--force" "$TMPDIR/boot-help.txt" | grep -F "[default: off]"
 
 # should show op token input precedence without leaking tokens
 OP_SERVICE_ACCOUNT_TOKEN="service-token-example" boot.sh --help | grep -F -- "--op-token" | grep -F "[default: serv...mple]"
@@ -93,128 +91,63 @@ RUNNER_DEBUG=0 DEBUG=1 boot.sh --help | grep -F -- "--debug" | grep -F "[default
 test -n "$(boot.sh --version)"
 
 # should reject force-interactive mode in CI
-set +e
-output="$(CI=1 INTERACTIVE=1 boot.sh --help 2>&1)"
-command_status="$?"
-set -e
-printf "%s\n" "$output"
-printf "%s\n" "$output" | grep -F "cannot run force-interactive mode in CI."
-test "$command_status" -ne 0
+if output="$(CI=1 INTERACTIVE=1 boot.sh --help 2>&1)"; then exit 1; fi
+grep -F "cannot run force-interactive mode in CI." <<<"$output"
 
 # should reject contradictory interactive controls
-set +e
-output="$(CI=1 INTERACTIVE=1 NONINTERACTIVE=1 boot.sh --help 2>&1)"
-command_status="$?"
-set -e
-printf "%s\n" "$output"
-printf "%s\n" "$output" | grep -F 'both $INTERACTIVE and $NONINTERACTIVE are set.'
-test "$command_status" -ne 0
+if output="$(CI=1 INTERACTIVE=1 NONINTERACTIVE=1 boot.sh --help 2>&1)"; then exit 1; fi
+grep -F 'both $INTERACTIVE and $NONINTERACTIVE are set.' <<<"$output"
 
 # should fail when ssh key values are missing
-set +e
-output="$(boot.sh --ssh-key 2>&1)"
-command_status="$?"
-set -e
-printf "%s\n" "$output"
-printf "%s\n" "$output" | grep -F "option --ssh-key requires a value."
-printf "%s\n" "$output" | grep -F "Usage:"
-test "$command_status" -ne 0
+if output="$(boot.sh --ssh-key 2>&1)"; then exit 1; fi
+grep -F "option --ssh-key requires a value." <<<"$output"
+grep -F "Usage:" <<<"$output"
 
 # should fail when ssh key values are empty
-set +e
-output="$(boot.sh --ssh-key= 2>&1)"
-command_status="$?"
-set -e
-printf "%s\n" "$output"
-printf "%s\n" "$output" | grep -F "option --ssh-key must not be empty."
-printf "%s\n" "$output" | grep -F "Usage:"
-test "$command_status" -ne 0
+if output="$(boot.sh --ssh-key= 2>&1)"; then exit 1; fi
+grep -F "option --ssh-key must not be empty." <<<"$output"
+grep -F "Usage:" <<<"$output"
 
 # should fail when op token values are missing
-set +e
-output="$(boot.sh --op-token 2>&1)"
-command_status="$?"
-set -e
-printf "%s\n" "$output"
-printf "%s\n" "$output" | grep -F "option --op-token requires a value."
-printf "%s\n" "$output" | grep -F "Usage:"
-test "$command_status" -ne 0
+if output="$(boot.sh --op-token 2>&1)"; then exit 1; fi
+grep -F "option --op-token requires a value." <<<"$output"
+grep -F "Usage:" <<<"$output"
 
 # should fail when op token values are empty
-set +e
-output="$(boot.sh --op-token= 2>&1)"
-command_status="$?"
-set -e
-printf "%s\n" "$output"
-printf "%s\n" "$output" | grep -F "option --op-token must not be empty."
-printf "%s\n" "$output" | grep -F "Usage:"
-test "$command_status" -ne 0
+if output="$(boot.sh --op-token= 2>&1)"; then exit 1; fi
+grep -F "option --op-token must not be empty." <<<"$output"
+grep -F "Usage:" <<<"$output"
 
 # should fail when tanaab values are missing
-set +e
-output="$(boot.sh --tanaab 2>&1)"
-command_status="$?"
-set -e
-printf "%s\n" "$output"
-printf "%s\n" "$output" | grep -F "option --tanaab requires a value."
-printf "%s\n" "$output" | grep -F "Usage:"
-test "$command_status" -ne 0
+if output="$(boot.sh --tanaab 2>&1)"; then exit 1; fi
+grep -F "option --tanaab requires a value." <<<"$output"
+grep -F "Usage:" <<<"$output"
 
 # should fail when tanaab values are empty
-set +e
-output="$(boot.sh --tanaab= 2>&1)"
-command_status="$?"
-set -e
-printf "%s\n" "$output"
-printf "%s\n" "$output" | grep -F "option --tanaab must not be empty."
-printf "%s\n" "$output" | grep -F "Usage:"
-test "$command_status" -ne 0
+if output="$(boot.sh --tanaab= 2>&1)"; then exit 1; fi
+grep -F "option --tanaab must not be empty." <<<"$output"
+grep -F "Usage:" <<<"$output"
 
 # should reject removed tanaab source modes
-set +e
-output="$(boot.sh --tanaab off 2>&1)"
-command_status="$?"
-set -e
-printf "%s\n" "$output"
-printf "%s\n" "$output" | grep -F "source modes and falsey disable values are no longer supported."
-test "$command_status" -ne 0
+if output="$(boot.sh --tanaab off 2>&1)"; then exit 1; fi
+grep -F "source modes and falsey disable values are no longer supported." <<<"$output"
 
 # should reject tanaab paths instead of repository names
-set +e
-output="$(boot.sh --tanaab ../canon 2>&1)"
-command_status="$?"
-set -e
-printf "%s\n" "$output"
-printf "%s\n" "$output" | grep -F "must be a safe GitHub repository name"
-test "$command_status" -ne 0
+if output="$(boot.sh --tanaab ../canon 2>&1)"; then exit 1; fi
+grep -F "must be a safe GitHub repository name" <<<"$output"
 
 # should reject unsupported tanaab action suffixes before bootstrap
-set +e
-output="$(boot.sh --tanaab canon:build 2>&1)"
-command_status="$?"
-set -e
-printf "%s\n" "$output"
-printf "%s\n" "$output" | grep -F "has an unsupported suffix"
-test "$command_status" -ne 0
+if output="$(boot.sh --tanaab canon:build 2>&1)"; then exit 1; fi
+grep -F "has an unsupported suffix" <<<"$output"
 
 # should reject the removed me source option
-set +e
-output="$(boot.sh --me ssh 2>&1)"
-command_status="$?"
-set -e
-printf "%s\n" "$output"
-printf "%s\n" "$output" | grep -F "unrecognized option --me"
-printf "%s\n" "$output" | grep -F "Usage:"
-test "$command_status" -ne 0
+if output="$(boot.sh --me ssh 2>&1)"; then exit 1; fi
+grep -F "unrecognized option --me" <<<"$output"
+grep -F "Usage:" <<<"$output"
 
 # should fail on unknown options with usage context
-set +e
-output="$(boot.sh --not-real 2>&1)"
-command_status="$?"
-set -e
-printf "%s\n" "$output"
-printf "%s\n" "$output" | grep -F "unrecognized option"
-printf "%s\n" "$output" | grep -F "Usage:"
-printf "%s\n" "$output" | grep -F "boot.sh [options]"
-test "$command_status" -ne 0
+if output="$(boot.sh --not-real 2>&1)"; then exit 1; fi
+grep -F "unrecognized option" <<<"$output"
+grep -F "Usage:" <<<"$output"
+grep -F "boot.sh [options]" <<<"$output"
 ```

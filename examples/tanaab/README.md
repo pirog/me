@@ -1,4 +1,4 @@
-# Tanaab example
+# refresh Tanaab checkouts and plugin links
 
 check repository cloning, safe refresh, and Codex plugin-link updates through the real `boot.sh`
 flow. local Git URL rewrites keep repository operations deterministic.
@@ -8,30 +8,23 @@ run in CI; local Leia execution requires explicit authorization.
 ## Setup
 
 ```bash
-# should prepare a local canon origin with a codex plugin manifest
-mkdir -p "$TMPDIR/canon-work/.codex-plugin"
-git init -b main "$TMPDIR/canon-work"
-git -C "$TMPDIR/canon-work" config user.email tanaabot@tanaab.dev
-git -C "$TMPDIR/canon-work" config user.name tanaabot
-printf '%s\n' '{"name":"tanaab"}' > "$TMPDIR/canon-work/.codex-plugin/plugin.json"
-printf '%s\n' 'canon one' > "$TMPDIR/canon-work/state.txt"
-git -C "$TMPDIR/canon-work" add .
-git -C "$TMPDIR/canon-work" commit -m 'canon one'
-printf '%s\n' 'canon two' > "$TMPDIR/canon-work/state.txt"
-git -C "$TMPDIR/canon-work" commit -am 'canon two'
-git clone --bare "$TMPDIR/canon-work" "$TMPDIR/canon-origin.git"
-
-# should prepare a local non-plugin agentbox origin
-mkdir -p "$TMPDIR/agentbox-work"
-git init -b main "$TMPDIR/agentbox-work"
-git -C "$TMPDIR/agentbox-work" config user.email tanaabot@tanaab.dev
-git -C "$TMPDIR/agentbox-work" config user.name tanaabot
-printf '%s\n' 'agentbox one' > "$TMPDIR/agentbox-work/state.txt"
-git -C "$TMPDIR/agentbox-work" add .
-git -C "$TMPDIR/agentbox-work" commit -m 'agentbox one'
-printf '%s\n' 'agentbox two' > "$TMPDIR/agentbox-work/state.txt"
-git -C "$TMPDIR/agentbox-work" commit -am 'agentbox two'
-git clone --bare "$TMPDIR/agentbox-work" "$TMPDIR/agentbox-origin.git"
+# should prepare a plugin and a plain repository with two revisions each
+for repo in canon agentbox; do
+  git init -b main "$TMPDIR/$repo-work"
+  cd "$TMPDIR/$repo-work"
+  git config user.email fixture@example.org
+  git config user.name fixture
+  if [ "$repo" = canon ]; then
+    mkdir .codex-plugin
+    echo '{"name":"tanaab"}' > .codex-plugin/plugin.json
+  fi
+  echo "$repo one" > state.txt
+  git add .
+  git commit -m "$repo one"
+  echo "$repo two" > state.txt
+  git commit -am "$repo two"
+  git clone --bare . "$TMPDIR/$repo-origin.git"
+done
 
 # should route tanaab ssh clones to the local origins
 GIT_CONFIG_GLOBAL="$TMPDIR/gitconfig" git config --global protocol.file.allow always

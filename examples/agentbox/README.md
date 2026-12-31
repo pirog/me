@@ -1,4 +1,4 @@
-# Agentbox example
+# preserve Agentbox networking during bootstrap
 
 check that an installed Agentbox host keeps formula-backed Tailscale, skips desktop-only casks,
 and preserves inherited Homebrew Bundle cask skips when `me` applies its Brewfile.
@@ -19,6 +19,7 @@ rm -f "$HOME/.ssh/id_test"
 test -n "$OP_SERVICE_ACCOUNT_TOKEN"
 
 # should apply me with Agentbox cask skips
+set -eo pipefail
 HOMEBREW_BUNDLE_CASK_SKIP="codex-app" boot.sh \
   --ssh-key 'omfsw2uztmi2xqpid5g3kiv6ba/id_test' \
   --debug 2>&1 | tee "$TMPDIR/setup.log"
