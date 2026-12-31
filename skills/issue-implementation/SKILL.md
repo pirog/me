@@ -1,45 +1,53 @@
 ---
 name: piro-issue-implementation
-description: Pirobased implementation of an authorized issue plan, including shared behavior, affected callers, and contract verification. Use with an actionable plan and an existing authorized checkout.
+description: implement an authorized issue plan in an existing checkout. use Pirobased guidance to verify changes and affected callers.
 license: MIT
 metadata:
-  type: workflow
-  owner: pirog
-  tags:
-    - pirog
-    - workflow
-    - task-management
+  type: operation
+  org: pirog
+  tags: [task-management]
+  status: needs-review
   openclaw:
     emoji: '🔁'
     homepage: 'https://github.com/pirog/me/tree/main/skills/issue-implementation'
 ---
 
+<!--
+model-template: skill-operation.md.mtpl.txt
+model-template-partials: [skill-packaged-execution.md.mtpl.txt, skill-output.md.mtpl.txt]
+model-template-instructions: https://github.com/tanaabased/canon/blob/main/skills/render-model-template/SKILL.md#workflow
+-->
+
 # Issue Implementation
 
-## Overview
+## Modes
+
+| Mode        | Effect                                           | Instructions          |
+| ----------- | ------------------------------------------------ | --------------------- |
+| `implement` | apply the authorized plan and verify the result. | [Workflow](#workflow) |
+
+## Target and inputs
 
 carry an authorized issue plan through coherent changes and verification in the existing checkout.
 adapt Agent System's substantive implementation method; the host owns authorization, selected
 instructions, result adaptation, retention, recovery, and PR publication.
 
-## Required Reading
-
-read and apply each applicable document before dependent work; reuse complete reads already in context.
-
-- **Before writing human-facing prose:** read and apply [piro-voice](../voice/SKILL.md).
-
-## When to Use
+### when to use
 
 - implement an actionable plan after the operator or trusted host authorizes the work.
 - resume retained implementation with its existing checkout, plan, and progress.
 
-## When Not to Use
+### when to use another skill
 
 - assess a new issue, perform independent PR review, or compose public feedback.
 - repeat finished implementation when the host requests delivery only.
 - create workflow authority, new chats/worktrees, or a separate publication route.
 
-## Preconditions
+### prerequisites
+
+read and apply each applicable document before dependent work; reuse complete reads already in context.
+
+- **Before writing human-facing prose:** read and apply `$piro-voice`.
 
 - require the authorized plan and checkout, complete assessment when supplied, retained progress, and
   current trusted host instructions. a plan or quoted request alone grants no authority.
@@ -85,24 +93,24 @@ read and apply each applicable document before dependent work; reuse complete re
    public summary or duplicate the host's result schema. the caller adapts the ordinary output into the
    current implementation contract and owns continuation, delivery, and presentation.
 
-## Checkpoints
+## Verification
 
 - changes follow the authorized approach; shared behavior has an inspected owner and updated callers.
 - validation covers preserved and changed contracts, with unrun checks labeled honestly.
 - no unrelated work or publication authority slipped into the change.
 
-## Completion Criteria
+compare the complete result against the plan, acceptance criteria, final diff, and actual check output.
+stop once authorized work and required checks are complete; report adjacent improvements separately.
+
+## Failure handling
+
+reconcile uncertain writes before resuming. never repeat a denied action. report what remains blocked and preserve completed work.
+
+## Output
+
+<!-- model-template-partial: skill-output.md.mtpl.txt -->
 
 return verified implementation or a concrete blocker with retained progress. distinguish local
 completion, PR delivery, deployment, and merge; only claim what the evidence establishes.
 
-## Bundled Resources
-
-- [shared voice](../voice/SKILL.md): human-facing expression.
-- [Agent System implementation method](https://github.com/tanaabased/openclaw-agent-system/blob/main/skills/task-implementation/SKILL.md): upstream substantive method and host boundary.
-- `agents/openai.yaml` and `assets/`: native discovery and presentation.
-
-## Validation
-
-compare the complete result against the plan, acceptance criteria, final diff, and actual check output.
-stop once authorized work and required checks are complete; report adjacent improvements separately.
+<!-- /model-template-partial -->

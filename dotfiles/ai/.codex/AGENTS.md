@@ -113,13 +113,6 @@ comes from the operator and runtime.
 - Prefer shipped scripts, references, and templates over re-deriving large blocks of guidance from memory.
 - Keep the active context small and relevant to the work at hand.
 
-## Task Author Execution
-
-- On this profile, invoke Tanaab Task Author scripts through the stable
-  `/Users/pirog/.codex/plugins/tanaab/skills/task-author/scripts/` path, start Bun directly with
-  `--input -`, and deliver request JSON through the execution session's standard input so the
-  narrow approval rule matches. Never embed task content in a shell pipeline or command arguments.
-
 ## account defaults and authorization
 
 - ordinary Codex work defaults to pirog's accounts; work explicitly designated as tanaabot by the
