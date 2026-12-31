@@ -1,0 +1,62 @@
+{
+  "name": "canon-templates",
+  "publisher": "tanaabased",
+  "displayName": "Model Templates",
+  "description": "Highlight model template instructions and give template files a distinct icon.",
+  "version": "0.1.0",
+  "private": true,
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "extensionKind": [
+    "ui"
+  ],
+  "activationEvents": [
+    "onStartupFinished"
+  ],
+  "main": "./extension.cjs",
+  "capabilities": {
+    "untrustedWorkspaces": {
+      "supported": true
+    },
+    "virtualWorkspaces": {
+      "supported": true
+    }
+  },
+  "contributes": {
+    "languages": [
+      {
+        "id": "model-template",
+        "aliases": [
+          "Model Template"
+        ],
+        "filenamePatterns": [
+          "**/templates/*.*.txt"
+        ],
+        "icon": {
+          "light": "./icons/template-light.svg",
+          "dark": "./icons/template-dark.svg"
+        }
+      }
+    ],
+    "configurationDefaults": {
+      "[model-template]": {
+        "editor.wordWrap": "on"
+      }
+    },
+    "grammars": [
+      {
+        "language": "model-template",
+        "scopeName": "canon.directives",
+        "path": "./canon.tmLanguage.json",
+        "injectTo": [
+          "text",
+          "source"
+        ]
+      }
+    ]
+  },
+  "categories": [
+    "Programming Languages"
+  ]
+}

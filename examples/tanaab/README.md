@@ -1,102 +1,121 @@
-# Tanaab example
+<!--
+model-template: leia-example.md.mtpl.txt
+model-template-partials: []
+model-template-instructions: https://github.com/tanaabased/canon/blob/main/skills/render-model-template/SKILL.md#workflow
+-->
 
-check repository cloning, safe refresh, and Codex plugin-link updates through the real `boot.sh`
-flow. local Git URL rewrites keep repository operations deterministic.
+# keep Codex plugin links in sync with Tanaab checkouts
 
-run in CI; local Leia execution requires explicit authorization.
+clone two repositories with `boot.sh`. only Canon provides a plugin at first.
+rerun bootstrap after adding and removing an Agentbox plugin to see the links change.
+
+use the [Example Tests](../../.github/workflows/pr-examples-tests.yml) `tanaab` job on a
+fresh Mac. it supplies the built wrapper, `PIROME_PAYLOAD_DIR` and `OP_SERVICE_ACCOUNT_TOKEN`
+for a test SSH key. bootstrap changes the runner’s packages, checkouts and dotfiles.
 
 ## Setup
 
+the [fixture](../../scripts/example-origin.sh) redirects the two SSH addresses to
+disposable repositories. each has a file we can edit to see which revision was installed.
+
 ```bash
-# should prepare a local canon origin with a codex plugin manifest
-mkdir -p "$TMPDIR/canon-work/.codex-plugin"
-git init -b main "$TMPDIR/canon-work"
-git -C "$TMPDIR/canon-work" config user.email tanaabot@tanaab.dev
-git -C "$TMPDIR/canon-work" config user.name tanaabot
-printf '%s\n' '{"name":"tanaab"}' > "$TMPDIR/canon-work/.codex-plugin/plugin.json"
-printf '%s\n' 'canon one' > "$TMPDIR/canon-work/state.txt"
-git -C "$TMPDIR/canon-work" add .
-git -C "$TMPDIR/canon-work" commit -m 'canon one'
-printf '%s\n' 'canon two' > "$TMPDIR/canon-work/state.txt"
-git -C "$TMPDIR/canon-work" commit -am 'canon two'
-git clone --bare "$TMPDIR/canon-work" "$TMPDIR/canon-origin.git"
-
-# should prepare a local non-plugin agentbox origin
-mkdir -p "$TMPDIR/agentbox-work"
-git init -b main "$TMPDIR/agentbox-work"
-git -C "$TMPDIR/agentbox-work" config user.email tanaabot@tanaab.dev
-git -C "$TMPDIR/agentbox-work" config user.name tanaabot
-printf '%s\n' 'agentbox one' > "$TMPDIR/agentbox-work/state.txt"
-git -C "$TMPDIR/agentbox-work" add .
-git -C "$TMPDIR/agentbox-work" commit -m 'agentbox one'
-printf '%s\n' 'agentbox two' > "$TMPDIR/agentbox-work/state.txt"
-git -C "$TMPDIR/agentbox-work" commit -am 'agentbox two'
-git clone --bare "$TMPDIR/agentbox-work" "$TMPDIR/agentbox-origin.git"
-
-# should route tanaab ssh clones to the local origins
-GIT_CONFIG_GLOBAL="$TMPDIR/gitconfig" git config --global protocol.file.allow always
-GIT_CONFIG_GLOBAL="$TMPDIR/gitconfig" git config --global url."file://$TMPDIR/canon-origin.git".insteadOf git@github.com:tanaabased/canon.git
-GIT_CONFIG_GLOBAL="$TMPDIR/gitconfig" git config --global url."file://$TMPDIR/agentbox-origin.git".insteadOf git@github.com:tanaabased/agentbox.git
-
-# should prepare clean tanaab checkout and plugin targets
-rm -rf "$HOME/tanaab/canon" "$HOME/tanaab/agentbox"
-rm -f "$HOME/.codex/plugins/tanaab" "$HOME/.codex/plugins/agentbox-plugin"
-rm -f "$PIROME_PAYLOAD_DIR/dotfiles/ai/.codex/plugins/tanaab"
-rm -f "$PIROME_PAYLOAD_DIR/dotfiles/ai/.codex/plugins/agentbox-plugin"
-test -n "$OP_SERVICE_ACCOUNT_TOKEN"
-
-# should clone two selected tanaab repositories
-GIT_CONFIG_GLOBAL="$TMPDIR/gitconfig" boot.sh \
-  --ssh-key 'omfsw2uztmi2xqpid5g3kiv6ba/id_test' \
-  --tanaab canon \
-  --tanaab agentbox
+# should start with a plugin in Canon only
+mkdir -p "$TMPDIR/canon/.codex-plugin" "$TMPDIR/agentbox"
+echo '{"name":"tanaab"}' > "$TMPDIR/canon/.codex-plugin/plugin.json"
+for repo in canon agentbox; do
+  echo first > "$TMPDIR/$repo/state.txt"
+  bash ../../scripts/example-origin.sh "tanaabased/$repo"
+done
 ```
 
 ## Testing
 
+select both checkouts. bootstrap discovers the plugin name from its manifest.
+
 ```bash
-# should materialize both selected repositories through their ssh identities
-test -d "$HOME/tanaab/canon/.git"
-test -d "$HOME/tanaab/agentbox/.git"
-test "$(git -C "$HOME/tanaab/canon" remote get-url origin)" = "git@github.com:tanaabased/canon.git"
-test "$(git -C "$HOME/tanaab/agentbox" remote get-url origin)" = "git@github.com:tanaabased/agentbox.git"
-
-# should link only the repository that declares a codex plugin
-test -L "$PIROME_PAYLOAD_DIR/dotfiles/ai/.codex/plugins/tanaab"
-test -L "$HOME/.codex/plugins/tanaab"
-case "$(readlink "$PIROME_PAYLOAD_DIR/dotfiles/ai/.codex/plugins/tanaab")" in /*) exit 1;; esac
-test "$(python3 -c 'import os, sys; print(os.path.realpath(sys.argv[1]))' "$HOME/.codex/plugins/tanaab")" = "$HOME/tanaab/canon"
-! test -e "$PIROME_PAYLOAD_DIR/dotfiles/ai/.codex/plugins/agentbox-plugin"
-! test -L "$PIROME_PAYLOAD_DIR/dotfiles/ai/.codex/plugins/agentbox-plugin"
-! test -L "$HOME/.codex/plugins/agentbox-plugin"
-
-# should prepare clean and dirty repository refresh states
-git -C "$HOME/tanaab/canon" reset --hard HEAD^
-git -C "$HOME/tanaab/agentbox" reset --hard HEAD^
-printf '%s\n' 'local agentbox work' > "$HOME/tanaab/agentbox/local-work.txt"
-mkdir -p "$HOME/tanaab/agentbox/.codex-plugin"
-printf '%s\n' '{"name":"agentbox-plugin"}' > "$HOME/tanaab/agentbox/.codex-plugin/plugin.json"
-rm -f "$PIROME_PAYLOAD_DIR/dotfiles/ai/.codex/plugins/tanaab"
-ln -s "$HOME/tanaab/canon" "$PIROME_PAYLOAD_DIR/dotfiles/ai/.codex/plugins/tanaab"
-
-# should fast-forward clean work and preserve dirty work while detecting a new plugin
+# should clone both selected repositories
 GIT_CONFIG_GLOBAL="$TMPDIR/gitconfig" boot.sh \
   --ssh-key 'omfsw2uztmi2xqpid5g3kiv6ba/id_test' \
-  --tanaab canon \
-  --tanaab agentbox
-test "$(git -C "$HOME/tanaab/canon" rev-parse HEAD)" = "$(git -C "$HOME/tanaab/canon" rev-parse origin/main)"
-test "$(git -C "$HOME/tanaab/agentbox" rev-parse HEAD)" != "$(git -C "$HOME/tanaab/agentbox" rev-parse origin/main)"
-test -f "$HOME/tanaab/agentbox/local-work.txt"
-test -L "$HOME/.codex/plugins/agentbox-plugin"
-case "$(readlink "$PIROME_PAYLOAD_DIR/dotfiles/ai/.codex/plugins/tanaab")" in /*) exit 1;; esac
-case "$(readlink "$PIROME_PAYLOAD_DIR/dotfiles/ai/.codex/plugins/agentbox-plugin")" in /*) exit 1;; esac
+  --tanaab canon --tanaab agentbox
 
-# should remove a generated link when the checkout stops declaring a plugin
-rm -f "$HOME/tanaab/agentbox/.codex-plugin/plugin.json"
+# should retain the original SSH addresses
+for repo in canon agentbox; do
+  test -d "$HOME/tanaab/$repo/.git"
+  test "$(git -C "$HOME/tanaab/$repo" remote get-url origin)" = "git@github.com:tanaabased/$repo.git"
+done
+
+# should link Codex to the Canon checkout through a relative source link
+source_link="$PIROME_PAYLOAD_DIR/dotfiles/ai/.codex/plugins/tanaab"
+test -L "$source_link"
+[[ $(readlink "$source_link") != /* ]]
+test -L "$HOME/.codex/plugins/tanaab"
+test "$HOME/.codex/plugins/tanaab" -ef "$HOME/tanaab/canon"
+
+# should leave the plain checkout unlinked
+for root in "$PIROME_PAYLOAD_DIR/dotfiles/ai" "$HOME"; do
+  test ! -e "$root/.codex/plugins/agentbox-plugin"
+  test ! -L "$root/.codex/plugins/agentbox-plugin"
+done
+```
+
+publish a change to both repositories. leave Canon clean, but replace its generated
+link with an absolute one. add a local plugin to Agentbox without committing it.
+
+```bash
+# should make a new revision available for both checkouts
+for repo in canon agentbox; do
+  echo second > "$TMPDIR/$repo/state.txt"
+  git -C "$TMPDIR/$repo" commit -am "update state"
+done
+
+# should simulate an old absolute link
+ln -sfn "$HOME/tanaab/canon" "$PIROME_PAYLOAD_DIR/dotfiles/ai/.codex/plugins/tanaab"
+
+# should add an unpublished plugin to Agentbox
+echo unpublished > "$HOME/tanaab/agentbox/local-work.txt"
+mkdir "$HOME/tanaab/agentbox/.codex-plugin"
+echo '{"name":"agentbox-plugin"}' > "$HOME/tanaab/agentbox/.codex-plugin/plugin.json"
+```
+
+repeat the same command. only the clean checkout should advance, but both plugins
+should be available.
+
+```bash
+# should refresh the selected repositories
 GIT_CONFIG_GLOBAL="$TMPDIR/gitconfig" boot.sh \
-  --ssh-key 'omfsw2uztmi2xqpid5g3kiv6ba/id_test'
-! test -e "$PIROME_PAYLOAD_DIR/dotfiles/ai/.codex/plugins/agentbox-plugin"
-! test -L "$PIROME_PAYLOAD_DIR/dotfiles/ai/.codex/plugins/agentbox-plugin"
-! test -e "$HOME/.codex/plugins/agentbox-plugin"
-! test -L "$HOME/.codex/plugins/agentbox-plugin"
+  --ssh-key 'omfsw2uztmi2xqpid5g3kiv6ba/id_test' \
+  --tanaab canon --tanaab agentbox
+
+# should fast-forward Canon
+grep -Fx second "$HOME/tanaab/canon/state.txt"
+test "$(git -C "$HOME/tanaab/canon" rev-parse HEAD)" = "$(git -C "$TMPDIR/canon" rev-parse HEAD)"
+
+# should preserve local Agentbox work
+grep -Fx first "$HOME/tanaab/agentbox/state.txt"
+grep -Fx unpublished "$HOME/tanaab/agentbox/local-work.txt"
+test "$(git -C "$HOME/tanaab/agentbox" rev-parse HEAD)" != "$(git -C "$TMPDIR/agentbox" rev-parse HEAD)"
+
+# should generate relative links for both plugins
+for plugin in tanaab agentbox-plugin; do
+  link="$PIROME_PAYLOAD_DIR/dotfiles/ai/.codex/plugins/$plugin"
+  test -L "$link"
+  [[ $(readlink "$link") != /* ]]
+  test -L "$HOME/.codex/plugins/$plugin"
+done
+test "$HOME/.codex/plugins/agentbox-plugin" -ef "$HOME/tanaab/agentbox"
+```
+
+remove the local manifest. even without an explicit repository selection, bootstrap
+should retire the generated link in both places, including a dangling symlink.
+
+```bash
+# should remove the obsolete plugin
+rm "$HOME/tanaab/agentbox/.codex-plugin/plugin.json"
+GIT_CONFIG_GLOBAL="$TMPDIR/gitconfig" boot.sh --ssh-key 'omfsw2uztmi2xqpid5g3kiv6ba/id_test'
+
+# should leave no Agentbox plugin links behind
+for root in "$PIROME_PAYLOAD_DIR/dotfiles/ai" "$HOME"; do
+  test ! -e "$root/.codex/plugins/agentbox-plugin"
+  test ! -L "$root/.codex/plugins/agentbox-plugin"
+done
 ```

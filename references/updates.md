@@ -57,7 +57,7 @@ instance name shown in the card.
    | checkout     | refresh command                                                                         |
    | ------------ | --------------------------------------------------------------------------------------- |
    | Me           | `bun scripts/setup.js refresh plugin me piroplugin`                                     |
-   | Canon        | `bun scripts/setup.js refresh plugin canon tanaab optional`                             |
+   | Canon        | `bun scripts/setup.js refresh plugin canon tanaab optional build`                       |
    | Agent System | `bun scripts/setup.js refresh plugin openclaw-agent-system agent-system optional build` |
 
    the helper checks the plugin, repairs only drift, and verifies the result using

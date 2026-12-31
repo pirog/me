@@ -9,6 +9,9 @@
   "editor.renderWhitespace": "trailing",
   "editor.rulers": [80, 120],
   "editor.tabSize": 2,
+  "[plaintext]": {
+    "editor.wordWrap": "on"
+  },
   "explorer.confirmDragAndDrop": false,
   "files.insertFinalNewline": true,
   "files.trimTrailingWhitespace": true,

@@ -4,9 +4,10 @@
 
 ## documentation
 
-- [README](https://raw.githubusercontent.com/pirog/me/main/README.md): setup, everyday usage, and development checks.
-- [Piroboot](https://raw.githubusercontent.com/pirog/me/main/PIROBOOT.md): bootstrap options, precedence, and host-preservation behavior.
-- [Inventory](https://raw.githubusercontent.com/pirog/me/main/INVENTORY.md): maintenance and Codex prompt cheat sheet, installed components, and configuration sources.
+- [README](https://raw.githubusercontent.com/pirog/me/main/README.md): setup and everyday usage.
+- [Contributing](https://raw.githubusercontent.com/pirog/me/main/CONTRIBUTING.md): checkout setup and development checks.
+- [Piroboot](https://raw.githubusercontent.com/pirog/me/main/docs/piroboot.md): bootstrap options, precedence, and host-preservation behavior.
+- [Inventory](https://raw.githubusercontent.com/pirog/me/main/docs/inventory.md): maintenance and Codex prompt cheat sheet, installed components, and configuration sources.
 - [Changelog](https://raw.githubusercontent.com/pirog/me/main/CHANGELOG.md): upcoming changes and release history.
 
 ## work system
@@ -15,7 +16,6 @@
 - [Voice](https://raw.githubusercontent.com/pirog/me/main/skills/voice/SKILL.md): default guidance for human-facing prose.
 - [Agent manifest](https://raw.githubusercontent.com/pirog/me/main/.agent-system/agent.yaml): identity, model profiles, setup, GitHub notification policy, and Agent System automation declarations.
 - [Model routing](https://raw.githubusercontent.com/pirog/me/main/references/model-routing.md): classification, overrides, and native selection.
-- [Goals](https://raw.githubusercontent.com/pirog/me/main/GOALS.md): direction and priorities.
 
 ## project
 

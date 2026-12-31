@@ -1,61 +1,93 @@
-# payload example
+<!--
+model-template: leia-example.md.mtpl.txt
+model-template-partials: []
+model-template-instructions: https://github.com/tanaabased/canon/blob/main/skills/render-model-template/SKILL.md#workflow
+-->
 
-run the standalone wrapper without an explicit payload directory. check the initial SSH clone,
-a safe fast-forward of a clean canonical checkout, and preservation of local work.
+# refresh a bootstrap checkout without losing local work
 
-run in CI; local Leia execution requires explicit authorization.
+start with the standalone `boot.sh`. it clones Me on the first run and picks up upstream
+changes on the next one. once you have local work, it leaves the checkout alone.
+
+use the [Example Tests](../../.github/workflows/pr-examples-tests.yml) `payload` job on a
+fresh Mac. it supplies the built script, `PIROME_PAYLOAD_DIR` and `OP_SERVICE_ACCOUNT_TOKEN`
+for a test SSH key. these commands install packages and change your home directory.
 
 ## Setup
 
+put the script outside the checkout so it has to find Me itself. the
+[local origin](../../scripts/example-origin.sh) starts with the candidate files.
+its history is independent of the branch or merge commit that triggered CI.
+
 ```bash
-# should prepare a standalone wrapper outside the source checkout
-mkdir -p "$TMPDIR"
+# should start with a standalone executable
 cp "$(command -v boot.sh)" "$TMPDIR/piroboot"
 chmod 700 "$TMPDIR/piroboot"
-git clone --bare "$GITHUB_WORKSPACE" "$TMPDIR/me-origin.git"
-git --git-dir="$TMPDIR/me-origin.git" update-ref refs/heads/main "$GITHUB_SHA"
-git --git-dir="$TMPDIR/me-origin.git" symbolic-ref HEAD refs/heads/main
-GIT_CONFIG_GLOBAL="$TMPDIR/gitconfig" git config --global protocol.file.allow always
-GIT_CONFIG_GLOBAL="$TMPDIR/gitconfig" git config --global url."file://$TMPDIR/me-origin.git".insteadOf git@github.com:pirog/me.git
-rm -rf "$HOME/tanaab/me" "$HOME/tanaab/canon"
-rm -f "$HOME/.codex/plugins/tanaab"
-test -n "$OP_SERVICE_ACCOUNT_TOKEN"
+test ! -e "$HOME/tanaab/me"
 
-# should clone the canonical me payload via ssh
-env -u PIROME_PAYLOAD_DIR GIT_CONFIG_GLOBAL="$TMPDIR/gitconfig" "$TMPDIR/piroboot" \
-  --ssh-key 'omfsw2uztmi2xqpid5g3kiv6ba/id_test'
+# should serve this revision at the usual Me SSH address
+mkdir "$TMPDIR/me"
+git -C "$PIROME_PAYLOAD_DIR" archive HEAD | tar -x -C "$TMPDIR/me"
+bash ../../scripts/example-origin.sh pirog/me
 ```
 
 ## Testing
 
+unset the CI payload override for each run. only Git commands in that run see the local origin.
+
 ```bash
-# should materialize the canonical me checkout
-test -d "$HOME/tanaab/me/.git"
-test -f "$HOME/tanaab/me/boot.sh"
-test -f "$HOME/tanaab/me/Brewfile"
-test -d "$HOME/tanaab/me/dotfiles"
-test -f "$HOME/tanaab/me/.codex-plugin/plugin.json"
-test "$(git -C "$HOME/tanaab/me" remote get-url origin)" = "git@github.com:pirog/me.git"
-
-# should fast-forward a clean canonical main checkout
-git -C "$HOME/tanaab/me" reset --hard origin/main^2
-test "$(git -C "$HOME/tanaab/me" rev-parse HEAD)" != "$(git -C "$HOME/tanaab/me" rev-parse origin/main)"
+# should clone Me over the configured SSH remote
 env -u PIROME_PAYLOAD_DIR GIT_CONFIG_GLOBAL="$TMPDIR/gitconfig" "$TMPDIR/piroboot" \
   --ssh-key 'omfsw2uztmi2xqpid5g3kiv6ba/id_test'
-test "$(git -C "$HOME/tanaab/me" rev-parse HEAD)" = "$(git -C "$HOME/tanaab/me" rev-parse origin/main)"
+test "$(git -C "$HOME/tanaab/me" remote get-url origin)" = git@github.com:pirog/me.git
 
-# should preserve a dirty canonical checkout without updating it
-git -C "$HOME/tanaab/me" reset --hard origin/main^2
-printf '%s\n' 'local payload work' > "$HOME/tanaab/me/payload-local-work.txt"
-payload_head="$(git -C "$HOME/tanaab/me" rev-parse HEAD)"
+# should install a complete checkout
+checkout="$HOME/tanaab/me"
+test -d "$checkout/.git"
+test -f "$checkout/boot.sh"
+test -f "$checkout/Brewfile"
+test -d "$checkout/dotfiles"
+test -f "$checkout/.codex-plugin/plugin.json"
+```
+
+publish a file upstream. the next run should bring that file into the clean checkout.
+
+```bash
+# should put the local checkout one revision behind
+echo first > "$TMPDIR/me/revision.txt"
+git -C "$TMPDIR/me" add revision.txt
+git -C "$TMPDIR/me" commit -m "add revision marker"
+test ! -e "$HOME/tanaab/me/revision.txt"
+
+# should fast-forward to the published revision
 env -u PIROME_PAYLOAD_DIR GIT_CONFIG_GLOBAL="$TMPDIR/gitconfig" "$TMPDIR/piroboot" \
   --ssh-key 'omfsw2uztmi2xqpid5g3kiv6ba/id_test'
-test -f "$HOME/tanaab/me/payload-local-work.txt"
-test "$(git -C "$HOME/tanaab/me" rev-parse HEAD)" = "$payload_head"
-test "$(git -C "$HOME/tanaab/me" rev-parse HEAD)" != "$(git -C "$HOME/tanaab/me" rev-parse origin/main)"
+grep -Fx first "$HOME/tanaab/me/revision.txt"
+test "$(git -C "$HOME/tanaab/me" rev-parse HEAD)" = "$(git -C "$TMPDIR/me" rev-parse HEAD)"
+```
 
-# should seed each published GitHub SSH known host exactly once across reruns
-test "$(grep -xcF 'github.com ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOMqqnkVzrm0SdG6UOoqKLsabgH5C9okWi0dh2l9GKJl' "$HOME/.ssh/known_hosts")" = "1"
-test "$(grep -xcF 'github.com ecdsa-sha2-nistp256 AAAAE2VjZHNhLXNoYTItbmlzdHAyNTYAAAAIbmlzdHAyNTYAAABBBEmKSENjQEezOmxkZMy7opKgwFB9nkt5YRrYMjNuG5N87uRgg6CLrbo5wAdT/y6v0mKV0U2w0WZ2YB/++Tpockg=' "$HOME/.ssh/known_hosts")" = "1"
-test "$(grep -xcF 'github.com ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAABgQCj7ndNxQowgcQnjshcLrqPEiiphnt+VTTvDP6mHBL9j1aNUkY4Ue1gvwnGLVlOhGeYrnZaMgRK6+PKCUXaDbC7qtbW8gIkhL7aGCsOr/C56SJMy/BCZfxd1nWzAOxSDPgVsmerOBYfNqltV9/hWCqBywINIR+5dIg6JTJ72pcEpEjcYgXkE2YEFXV1JHnsKgbLWNlhScqb2UmyRkQyytRLtL+38TGxkxCflmO+5Z8CSSNY7GidjMIZ7Q4zMjA2n1nGrlTDkzwDCsw+wqFPGQA179cnfGWOWRVruj16z6XyvxvjJwbz0wQZ75XK5tKSb7FNyeIEs4TT4jk+S4dhPeAUC5y+bDYirYgM4GC7uEnztnZyaVWQ7B381AK4Qdrwt51ZqExKbQpTUNn+EjqoTwvqNj4kqx5QUCI0ThS/YkOxJCXmPUWZbhjpCg56i+2aB6CmK2JGhn57K5mj0MNdBXA4/WnwH6XoPWJzK5Nyu2zB3nAZp+S5hpQs+p1vN1/wsjk=' "$HOME/.ssh/known_hosts")" = "1"
+now publish another change and leave an untracked file in the checkout. both the local
+file and the previous revision should survive.
+
+```bash
+# should create a pending update with local work
+echo second > "$TMPDIR/me/revision.txt"
+git -C "$TMPDIR/me" commit -am "update revision marker"
+echo unpublished > "$HOME/tanaab/me/local-work.txt"
+
+# should keep the dirty checkout at its original revision
+before=$(git -C "$HOME/tanaab/me" rev-parse HEAD)
+env -u PIROME_PAYLOAD_DIR GIT_CONFIG_GLOBAL="$TMPDIR/gitconfig" "$TMPDIR/piroboot" \
+  --ssh-key 'omfsw2uztmi2xqpid5g3kiv6ba/id_test'
+test "$(git -C "$HOME/tanaab/me" rev-parse HEAD)" = "$before"
+test "$before" != "$(git -C "$TMPDIR/me" rev-parse HEAD)"
+
+# should preserve local files and their contents
+grep -Fx unpublished "$HOME/tanaab/me/local-work.txt"
+grep -Fx first "$HOME/tanaab/me/revision.txt"
+
+# should keep exactly one copy of each GitHub host key across reruns
+while IFS= read -r key; do
+  test "$(grep -Fxc "$key" "$HOME/.ssh/known_hosts")" = 1
+done < github-known-hosts.txt
 ```

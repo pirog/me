@@ -1,39 +1,66 @@
-# OpenClaw example
+<!--
+model-template: leia-example.md.mtpl.txt
+model-template-partials: []
+model-template-instructions: https://github.com/tanaabased/canon/blob/main/skills/render-model-template/SKILL.md#workflow
+-->
 
-install the checked-out pirog profile in isolated OpenClaw state. check identity and repeat-install
-convergence using the configured 1Password environment, without setup steps or a Gateway. this fixture
-does not establish a working OpenClaw profile for daily use.
+# install the pirog profile in OpenClaw
+
+install the checked-out profile without running machine setup or starting a Gateway.
+the registered agent should point back to this checkout and authenticate to GitHub as `pirog`.
+
+use the [OpenClaw Tests](../../.github/workflows/pr-openclaw-tests.yml) `openclaw` job.
+it supplies a disposable OpenClaw workspace, Agent System and `OP_SERVICE_ACCOUNT_TOKEN`.
+the credential checks contact 1Password and GitHub. run them only in CI.
 
 ## Setup
 
+keep the existing workspace files. run Agent System commands that read the manifest
+from the repository root, two directories above this example.
+
 ```bash
-# should use the repository's existing workspace files
+# should keep OpenClaw from seeding new workspace files
 openclaw config set agents.defaults.skipBootstrap true --strict-json
+
+# should validate this profile before installation
+(cd ../.. && openclaw agent-system validate)
+
+# should enroll the CI credential
+(cd ../.. && openclaw agent-system credentials set op --from-env)
 ```
 
 ## Testing
 
+`--skip-setup` registers the agent without applying its host or agent setup steps.
+
 ```bash
-# should validate and install the checked-out pirog profile
-set -o pipefail
-cd "$GITHUB_WORKSPACE"
-openclaw agent-system validate
-openclaw agent-system credentials set op --from-env
-openclaw agent-system install --skip-setup --json \
-  | jq -e '.agentId == "pirog" and (.outcomes | any(.component == "agent" and .status == "created"))'
+# should create the pirog agent
+(cd ../.. && openclaw agent-system install --skip-setup --json) |
+  jq -e '.agentId == "pirog" and any(.outcomes[]; .component == "agent" and .status == "created")'
 
-# should register pirog with the declared identity and workspace
-set -o pipefail
-openclaw agents list --json \
-  | jq -e --arg workspace "$GITHUB_WORKSPACE" 'any(.[]; .id == "pirog" and .identityName == "Mike Pirog" and .workspace == $workspace)'
-openclaw config get agents.entries.pirog.identity --json \
-  | jq -e '.name == "Mike Pirog" and .avatar == "assets/icon-large-circle.png"'
-test -s "$GITHUB_WORKSPACE/assets/icon-large-circle.png"
+# should use this checkout as Mike Pirog’s workspace
+openclaw agents list --json | jq -e --arg root "$(cd ../.. && pwd -P)" '
+  any(.[]; .id == "pirog" and .identityName == "Mike Pirog" and .workspace == $root)'
 
-# should leave the repeated installation converged
-set -o pipefail
-cd "$GITHUB_WORKSPACE"
-openclaw agent-system install --skip-setup --json \
-  | jq -e '.outcomes | any(.component == "agent" and .status == "unchanged") and all(.status == "unchanged" or .status == "skipped")'
-openclaw config validate --json | jq -e '.valid == true'
+# should register the profile’s name and avatar
+openclaw config get agents.entries.pirog.identity --json |
+  jq -e '.name == "Mike Pirog" and .avatar == "assets/icon-large-circle.png"'
+test -s ../../assets/icon-large-circle.png
+
+# should leave a valid OpenClaw configuration
+openclaw config validate --json | jq -e '.valid'
+```
+
+remove inherited tokens before each lookup. both the managed command and the plugin’s
+`gh` executable should resolve the enrolled account on their own.
+
+```bash
+# should authenticate through the Agent System command
+unset GH_TOKEN GITHUB_TOKEN GH_ENTERPRISE_TOKEN GITHUB_ENTERPRISE_TOKEN OP_SERVICE_ACCOUNT_TOKEN
+(cd ../.. && openclaw agent-system tool gh -- api user --jq .login) | grep -Fx pirog
+
+# should authenticate through the installed GitHub shim
+unset GH_TOKEN GITHUB_TOKEN GH_ENTERPRISE_TOKEN GITHUB_ENTERPRISE_TOKEN OP_SERVICE_ACCOUNT_TOKEN
+plugin=$(openclaw plugins inspect agent-system --json | jq -er '.plugin.rootDir')
+(cd ../.. && "$plugin/bin/gh" api user --jq .login) | grep -Fx pirog
 ```

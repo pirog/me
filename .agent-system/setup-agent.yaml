@@ -27,10 +27,10 @@ steps:
     runtimes: [codex]
     check:
       command: bun
-      args: [scripts/setup.js, check, plugin, canon, tanaab, optional]
+      args: [scripts/setup.js, check, plugin, canon, tanaab, optional, build]
     apply:
       command: bun
-      args: [scripts/setup.js, apply, plugin, canon, tanaab, optional]
+      args: [scripts/setup.js, apply, plugin, canon, tanaab, optional, build]
       timeout-seconds: 900
   - id: agent-system-plugin
     runtimes: [codex]

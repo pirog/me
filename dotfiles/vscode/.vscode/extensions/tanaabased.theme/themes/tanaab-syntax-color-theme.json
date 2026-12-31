@@ -4,6 +4,21 @@
   "semanticHighlighting": false,
   "tokenColors": [
     {
+      "name": "Canon template delimiters",
+      "scope": ["string.other.canon.delimiter"],
+      "settings": { "foreground": "#ddebe8", "fontStyle": "" }
+    },
+    {
+      "name": "Canon template operators",
+      "scope": ["storage.type.canon"],
+      "settings": { "foreground": "#00c88a", "fontStyle": "" }
+    },
+    {
+      "name": "Canon template conditionals",
+      "scope": ["keyword.control.canon"],
+      "settings": { "foreground": "#e25292", "fontStyle": "" }
+    },
+    {
       "name": "Default syntax",
       "settings": {
         "foreground": "#bcd9df"

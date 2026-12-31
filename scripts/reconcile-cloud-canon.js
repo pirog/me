@@ -1,7 +1,7 @@
 import { homedir } from 'node:os';
 import path from 'node:path';
 
-import { reconcileCloudCanonSkills } from '../lib/codex-cloud-canon.js';
+import { reconcileCloudCanonSkills } from '../codex/codex-cloud-canon.js';
 
 try {
   const args = process.argv.slice(2);
