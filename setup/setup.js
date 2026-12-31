@@ -479,7 +479,7 @@ async function refreshPlugin(context) {
   return 0;
 }
 
-/** Run one setup operation. Exit 1 means drift; 2 means blocked or failed. */
+/** run one setup operation. exit 1 means drift; 2 means blocked or failed. */
 export async function runSetup(argv, options = {}) {
   const [mode, step, ...extra] = argv;
   const context = { root: options.root ?? DEFAULT_ROOT, home: options.home ?? os.homedir() };

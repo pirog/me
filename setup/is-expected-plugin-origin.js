@@ -1,4 +1,4 @@
-/** Accept only the declared Tanaab source checkout for a plugin. */
+/** accept only the declared Tanaab source checkout for a plugin. */
 export default function isExpectedPluginOrigin(origin, repo) {
   const owner = repo === 'me' ? 'pirog' : 'tanaabased';
   return [

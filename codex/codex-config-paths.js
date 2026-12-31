@@ -1,6 +1,6 @@
 import path from 'node:path';
 
-/** Resolve configuration paths for the same setup target during inspection and repair. */
+/** resolve configuration paths for the same setup target during inspection and repair. */
 export default function codexConfigPaths(home, env = process.env) {
   const codexDir = path.join(home, '.codex');
   return {

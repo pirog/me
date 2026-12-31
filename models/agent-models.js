@@ -3,7 +3,7 @@ import path from 'node:path';
 
 import validateAgentModels from './validate-agent-models.js';
 
-/** Read Me profiles for Codex config generation; task routing belongs to Agent System. */
+/** read Me profiles for Codex config generation; task routing belongs to Agent System. */
 export async function loadAgentModels(root = new URL('../', import.meta.url)) {
   const manifestPath =
     root instanceof URL

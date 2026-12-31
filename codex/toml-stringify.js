@@ -133,15 +133,15 @@ function renderTableArray(values, prefix) {
 }
 
 /**
- * Render the small TOML subset used by generated Codex config files.
+ * render the small TOML subset used by generated Codex config files.
  *
- * Object keys are sorted for deterministic output. Plain-object arrays become
- * table arrays when nonempty; empty arrays and nested objects remain explicit. Unsupported
+ * object keys are sorted for deterministic output. plain-object arrays become
+ * table arrays when nonempty; empty arrays and nested objects remain explicit. unsupported
  * scalar or nested array values throw.
  *
- * @param {object} config Plain-object TOML tree to render.
- * @returns {string} Deterministic TOML text ending in a newline when non-empty.
- * @throws {Error} When a scalar or array shape is outside the supported subset.
+ * @param {object} config plain-object TOML tree to render.
+ * @returns {string} deterministic TOML text ending in a newline when non-empty.
+ * @throws {Error} when a scalar or array shape is outside the supported subset.
  */
 export function stringifyToml(config) {
   const rendered = renderTable(config);

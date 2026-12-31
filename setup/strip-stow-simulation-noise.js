@@ -1,4 +1,4 @@
-/** Remove simulation disclaimers and cancelled restow actions, preserving real drift. */
+/** remove simulation disclaimers and cancelled restow actions, preserving real drift. */
 export default function stripStowSimulationNoise(output) {
   const lines = [];
   const unlinks = new Map();

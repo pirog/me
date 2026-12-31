@@ -42,7 +42,7 @@ const accountPolicyFiles = [
   'scripts/account-policy-task.js',
 ];
 
-describe('package.json plugin payload', () => {
+describe('test/plugin-payload', () => {
   let temporary;
   let source;
 

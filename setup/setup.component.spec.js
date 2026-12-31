@@ -17,7 +17,7 @@ import path from 'node:path';
 import { runSetup } from './setup.js';
 import { GENERATED_MARKER } from '../codex/codex-config-sync.js';
 
-// Run the real package scripts while keeping dependency installation inside the fixture a no-op.
+// run the real package scripts while keeping dependency installation inside the fixture a no-op.
 async function stubPluginDependencies(bin, source, scripts = {}) {
   const bun = execFileSync('bun', ['-p', 'process.execPath'], { encoding: 'utf8' }).trim();
   await writeFile(
@@ -39,7 +39,7 @@ async function linkPlugin(links, home, name, source) {
   await symlink(path.relative(homeLinks, link), path.join(homeLinks, name));
 }
 
-// Only the fixture checkout's origin and input list are needed. Keep Git remotes untouched.
+// only the fixture checkout's origin and input list are needed. keep Git remotes untouched.
 async function stubPluginCheckout(bin, source) {
   await mkdir(source, { recursive: true });
   await writeFile(

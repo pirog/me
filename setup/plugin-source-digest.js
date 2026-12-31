@@ -2,7 +2,7 @@ import { createHash } from 'node:crypto';
 import { lstat, readFile, readlink } from 'node:fs/promises';
 import path from 'node:path';
 
-/** Fingerprint plugin inputs, including files that are copied without compiling. */
+/** fingerprint plugin inputs, including files that are copied without compiling. */
 export default async function pluginSourceDigest(source, listing, revision = '') {
   const files = listing
     .split('\0')

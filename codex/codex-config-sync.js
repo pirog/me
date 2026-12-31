@@ -147,12 +147,12 @@ function validateNonOverlappingLocalConfig(sharedConfig, localConfig, sharedPath
 }
 
 /**
- * Reject shared Codex config keys that encode machine-specific identity, paths,
+ * reject shared Codex config keys that encode machine-specific identity, paths,
  * auth, cache, state, or local project data.
  *
- * @param {object} config Parsed shared Codex config.
- * @param {string} sourcePath Path shown in validation failures.
- * @throws {Error} When the shared config contains machine-specific keys or paths.
+ * @param {object} config parsed shared Codex config.
+ * @param {string} sourcePath path shown in validation failures.
+ * @throws {Error} when the shared config contains machine-specific keys or paths.
  */
 export function validatePortableSharedConfig(config, sourcePath = 'config.shared.toml') {
   const violations = [];
@@ -215,23 +215,23 @@ async function isGeneratedConfig(targetPath, statPath) {
 }
 
 /**
- * Generate Codex config from portable shared defaults plus optional
+ * generate Codex config from portable shared defaults plus optional
  * machine-local settings.
  *
- * Side effects: reads the shared/local fragments, migrates an unmanaged output
+ * side effects: reads the shared/local fragments, migrates an unmanaged output
  * file to the local fragment on first run, writes the generated output, and
  * chmods generated files to the supplied private mode.
  *
- * @param {object} options Sync options.
- * @param {string} options.sharedPath Required portable shared config path.
- * @param {string} options.localPath Required machine-local override path.
- * @param {string} options.outputPath Required generated config output path.
- * @param {number} [options.mode=0o600] File mode for migrated and generated config files.
- * @param {object} [options.agentModels] Manifest model profiles; owns the default model and effort when supplied.
+ * @param {object} options sync options.
+ * @param {string} options.sharedPath required portable shared config path.
+ * @param {string} options.localPath required machine-local override path.
+ * @param {string} options.outputPath required generated config output path.
+ * @param {number} [options.mode=0o600] file mode for migrated and generated config files.
+ * @param {object} [options.agentModels] manifest model profiles; owns the default model and effort when supplied.
  * @param {(content: string) => object} [options.parseToml] TOML parser override for tests.
- * @param {Function} [options.statPath] Injectable lstat probe; non-missing errors stop generation.
- * @returns {Promise<{localPath: string, migratedLocal: boolean, outputPath: string, sharedPath: string}>} Paths used by the sync and whether an unmanaged output was migrated.
- * @throws {Error} When required paths are missing, TOML parsing fails, shared config is not portable, shared and local settings collide, or unmanaged config conflicts with existing local config.
+ * @param {Function} [options.statPath] injectable lstat probe; non-missing errors stop generation.
+ * @returns {Promise<{localPath: string, migratedLocal: boolean, outputPath: string, sharedPath: string}>} paths used by the sync and whether an unmanaged output was migrated.
+ * @throws {Error} when required paths are missing, TOML parsing fails, shared config is not portable, shared and local settings collide, or unmanaged config conflicts with existing local config.
  */
 export async function syncCodexConfig({
   localPath,
@@ -310,7 +310,7 @@ export async function syncCodexConfig({
   };
 }
 
-/** Compare the generated config with current inputs without changing installed files. */
+/** compare the generated config with current inputs without changing installed files. */
 export async function checkCodexConfig({
   localPath,
   agentModels,

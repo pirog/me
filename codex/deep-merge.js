@@ -3,14 +3,14 @@ function isPlainObject(value) {
 }
 
 /**
- * Merge plain-object config trees with override values winning.
+ * merge plain-object config trees with override values winning.
  *
- * Arrays and non-object values are replaced instead of merged by index, which
+ * arrays and non-object values are replaced instead of merged by index, which
  * keeps local Codex config overrides predictable.
  *
- * @param {object} base Base config tree.
- * @param {object} override Local override tree.
- * @returns {object} A new merged config tree.
+ * @param {object} base base config tree.
+ * @param {object} override local override tree.
+ * @returns {object} a new merged config tree.
  */
 export function deepMerge(base = {}, override = {}) {
   const result = { ...base };

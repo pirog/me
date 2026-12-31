@@ -38,7 +38,7 @@ const context = (output) =>
     output.split('<piroplugin-account-context>\n')[1].split('\n</piroplugin-account-context>')[0],
   );
 
-describe('account defaults and policy', () => {
+describe('accounts/account-policy', () => {
   let directory;
   beforeEach(async () => {
     directory = await mkdtemp(path.join(os.tmpdir(), 'me-account-policy-'));

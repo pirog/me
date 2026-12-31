@@ -10,7 +10,7 @@ import packageJson from '../package.json' with { type: 'json' };
 const run = promisify(execFile);
 const repoRoot = path.resolve(import.meta.dirname, '..');
 
-describe('package.json Codex Tools integration', () => {
+describe('test/codex-tools', () => {
   it('should sync the declared Me payload through the shared CLI', async () => {
     const temporary = await mkdtemp(path.join(os.tmpdir(), 'me-cache-integration-'));
     try {

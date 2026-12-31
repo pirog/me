@@ -9,7 +9,7 @@ function assertKeys(value, keys, label) {
   }
 }
 
-/** Validate only the manifest model section; identity and runtime setup belong to Agent System. */
+/** validate only the manifest model section; identity and runtime setup belong to Agent System. */
 export default function validateAgentModels(models) {
   assertKeys(models, ['default', ...TIERS], 'models');
   const tiers = TIERS.filter((tier) => Object.hasOwn(models, tier));

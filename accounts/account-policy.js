@@ -4,7 +4,7 @@ import { fileURLToPath } from 'node:url';
 
 import { inspectAccountDefaults } from './account-defaults.js';
 
-/** Adds bounded private account preferences to the policy without resolving credentials. */
+/** adds bounded private account preferences to the policy without resolving credentials. */
 export async function accountPolicy(pluginData) {
   const policy = await readFile(
     new URL('../references/account-policy.md', import.meta.url),

@@ -1,4 +1,4 @@
-/** Strict writes reject invalid input; partial reads retain independently valid selections. */
+/** strict writes reject invalid input; partial reads retain independently valid selections. */
 export function validateAccountDefaults(value, { partial = false } = {}) {
   const record = (input) => input !== null && typeof input === 'object' && !Array.isArray(input);
   const object = (input, keys) =>

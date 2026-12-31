@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url';
 const source = fileURLToPath(new URL('../dotfiles/zsh/.config/zsh/path.zsh', import.meta.url));
 const supported = process.platform === 'darwin' && existsSync('/opt/homebrew/bin/brew');
 
-(supported ? describe : describe.skip)('zsh PATH initialization', () => {
+(supported ? describe : describe.skip)('dotfiles/zsh/.config/zsh/path', () => {
   let home;
 
   before(() => {

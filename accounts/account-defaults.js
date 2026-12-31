@@ -22,7 +22,7 @@ function defaultsPath(pluginData) {
   return path.join(pluginData, 'account-defaults.json');
 }
 
-/** Returns only stable diagnostics, never filesystem paths or rejected account contents. */
+/** returns only stable diagnostics, never filesystem paths or rejected account contents. */
 export function accountDefaultsFailure(error) {
   if (error.code === 'EROFS') return 'account-defaults-read-only';
   if (error instanceof SyntaxError) return 'account-defaults-invalid-json';
@@ -71,7 +71,7 @@ export async function inspectAccountDefaults(pluginData) {
   }
 }
 
-/** Replaces validated preferences atomically; callers own discovery and operator selection. */
+/** replaces validated preferences atomically; callers own discovery and operator selection. */
 export async function saveAccountDefaults(pluginData, data) {
   const serialized = `${JSON.stringify(validateAccountDefaults(data).data, null, 2)}\n`;
   if (Buffer.byteLength(serialized) > limit) throw new Error('account-defaults-too-large');
