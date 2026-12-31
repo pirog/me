@@ -34,7 +34,11 @@ for a bootstrap option, edit `boot.sh`, check its help and update the [input exa
 | `bun run test`                                               | run the full suite, including isolated package and cache checks |
 | `bun run lint`                                               | check JavaScript, formatting and shell scripts                  |
 
-run tests before lint. leave the [bootstrap](./.github/workflows/pr-examples-tests.yml), [Codex](./.github/workflows/pr-codex-tests.yml) and [OpenClaw](./.github/workflows/pr-openclaw-tests.yml) examples to CI. they change macOS runner state and can use credentials. CI also [builds and checks the plugin](./.github/workflows/release-tests.yml).
+run tests before lint. leave the [bootstrap](./.github/workflows/pr-examples-tests.yml), [Codex](./.github/workflows/pr-codex-tests.yml) and [OpenClaw](./.github/workflows/pr-openclaw-tests.yml) examples to CI. they change macOS runner state and can use credentials. every PR revision runs `inputs`, lint, unit and component tests and [both release rehearsals](./.github/workflows/release-tests.yml).
+
+reviewers select the other examples with `ci:agentbox`, `ci:codex`, `ci:defaults`, `ci:openclaw`, `ci:payload` and `ci:tanaab`. add `ci:discovery-done` separately, last. pushes rerun that selection, so recheck the whole diff each time. remove the marker before changing groups. if none apply, explain why and leave it off.
+
+when in doubt, select all six. if discovery breaks, use **Run workflow** on all three example workflows for the same trusted branch and verify all seven jobs ran at the expected commit.
 
 <!-- model-template-partial: contributing-guides.md.mtpl.txt -->
 

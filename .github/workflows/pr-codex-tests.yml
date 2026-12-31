@@ -1,31 +1,63 @@
+# model-template: pr-selective-examples-tests.yml.mtpl.txt
+# model-template-partials: [workflow-test-discovery.yml.mtpl.txt, workflow-openclaw-setup.yml.mtpl.txt, workflow-bun-setup.yml.mtpl.txt]
+# model-template-instructions: https://github.com/tanaabased/canon/blob/main/skills/render-model-template/SKILL.md#workflow
+
 name: Codex Tests
 
 on:
   pull_request:
+    types: [labeled, synchronize]
+  workflow_dispatch:
 
 permissions:
   contents: read
 
 env:
   HOMEBREW_NO_AUTO_UPDATE: '1'
-  STAMPED_VERSION: v9.9.9-ci.${{ github.event.pull_request.head.sha }}
+  STAMPED_VERSION: v9.9.9-ci.${{ github.event.pull_request.head.sha || github.sha }}
 
 jobs:
+  # model-template-partial: workflow-test-discovery.yml.mtpl.txt
+  discover:
+    name: Discover Codex examples
+    if: >-
+      github.event.label.name == 'ci:discovery-done' ||
+      (github.event.action == 'synchronize' && contains(github.event.pull_request.labels.*.name, 'ci:discovery-done'))
+    runs-on: ubuntu-24.04
+    outputs:
+      files: ${{ steps.select.outputs.files }}
+    steps:
+      - uses: actions/checkout@v7
+      - id: select
+        uses: tanaabased/actions/test-discovery@v1
+        with:
+          patterns: |
+            examples/codex/README.md
+  # /model-template-partial
+
   codex:
+    needs: discover
+    if: >-
+      !cancelled() && ((github.event_name == 'workflow_dispatch' && github.ref_type == 'branch') ||
+        (needs.discover.result == 'success' && needs.discover.outputs.files != '[]'))
     name: codex
     runs-on: macos-26
     steps:
       - name: Checkout code
         uses: actions/checkout@v7
+      # model-template-partial: workflow-openclaw-setup.yml.mtpl.txt
       - name: Prepare the Agent System tarball
         id: openclaw
         uses: tanaabased/actions/setup-openclaw@v1
         with:
           agent-system: github:tanaabased/openclaw-agent-system#main
+      # /model-template-partial
+      # model-template-partial: workflow-bun-setup.yml.mtpl.txt
       - name: Install Bun
         uses: tanaabased/actions/setup-bun@v1
       - name: Install dependencies
         run: bun install --frozen-lockfile --ignore-scripts
+      # /model-template-partial
       - name: Prepare release-shaped build
         uses: tanaabased/actions/prepare-release@v1
         with:
