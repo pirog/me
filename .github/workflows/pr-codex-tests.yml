@@ -72,6 +72,13 @@ jobs:
         run: echo "$PWD/dist" >> "$GITHUB_PATH"
       - name: Set up Homebrew
         uses: tanaabased/actions/setup-homebrew@v1
+      # native Codex copies the checkout before Codex Tools applies managedPaths.
+      - name: Keep development dependencies out of the Piroplugin cache
+        shell: bash
+        run: |
+          deps=$(mktemp -d "$RUNNER_TEMP/piroplugin.XXXXXX")
+          mv node_modules "$deps/"
+          ln -s "$deps/node_modules" node_modules
       - name: Bind the Codex profile
         uses: tanaabased/actions/run-leia@v1
         env:

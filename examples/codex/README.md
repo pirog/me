@@ -68,7 +68,8 @@ node "$CODEX_HOME/runtime.js" credentials set op --plugin-data "$CODEX_HOME/data
   jq -e '.status == "healthy" and .code == "codex-op-binding-ready"'
 
 # should apply host setup before the agent steps
-env -u OP_SERVICE_ACCOUNT_TOKEN node "$CODEX_HOME/runtime.js" setup install --plugin-data "$CODEX_HOME/data" </dev/null |
+env -u OP_SERVICE_ACCOUNT_TOKEN RUNNER_DEBUG=1 \
+  node "$CODEX_HOME/runtime.js" setup install --plugin-data "$CODEX_HOME/data" </dev/null |
   tee "$TMPDIR/install.json" | jq -e '.status == "requires-native-app-sync"'
 
 # should complete the declared steps in order
