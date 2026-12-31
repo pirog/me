@@ -3,6 +3,21 @@
   "injectionSelector": "L:text - comment.block.canon, L:source - comment.block.canon",
   "patterns": [
     {
+      "begin": "\\A--- BEGIN INSTRUCTIONS ---$",
+      "beginCaptures": {
+        "0": {
+          "name": "string.other.canon.delimiter"
+        }
+      },
+      "contentName": "comment.block.canon",
+      "end": "^--- END INSTRUCTIONS ---$",
+      "endCaptures": {
+        "0": {
+          "name": "string.other.canon.delimiter"
+        }
+      }
+    },
+    {
       "match": "^([ \\t]*[A-Za-z_][\\w.-]*)(:)[ \\t]+(?=\\{%[ \\t]*(?:fill|if)\\s)",
       "captures": {
         "1": {
@@ -28,7 +43,7 @@
       }
     },
     {
-      "begin": "(\\{%)[ \\t]*(?:(fill|include)|(if))(?=\\s)(?![ \\t]*%\\})",
+      "begin": "(\\{%)[ \\t]*(?:(fill|include|parent)|(if))(?=\\s)(?![ \\t]*%\\})(?:(?<!include)[ \\t]+(\\[[a-z][a-z0-9]*(?:-[a-z0-9]+)*\\])(?=\\s|$))?",
       "beginCaptures": {
         "1": {
           "name": "string.other.canon.delimiter"
@@ -38,6 +53,9 @@
         },
         "3": {
           "name": "keyword.control.canon"
+        },
+        "4": {
+          "name": "string.other.canon.delimiter"
         }
       },
       "contentName": "comment.block.canon",

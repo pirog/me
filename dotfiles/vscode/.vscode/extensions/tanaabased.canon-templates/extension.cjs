@@ -7,9 +7,21 @@ function highlight(editor, styles) {
   const range = (start, end) =>
     new vscode.Range(document.positionAt(start), document.positionAt(end));
 
+  // Treat examples inside a template's instructions as prose.
+  const header =
+    /^--- BEGIN INSTRUCTIONS ---\r?\n([\s\S]*?)^--- END INSTRUCTIONS ---(?=\r?$)/m.exec(text);
+  const bodyStart = header?.index === 0 ? header[0].length : 0;
+  if (bodyStart) {
+    const firstLine = text.indexOf('\n') + 1;
+    const lastLine = firstLine + header[1].length;
+    ranges.delimiter.push(range(0, firstLine - 1), range(lastLine, bodyStart));
+    ranges.instruction.push(range(firstLine, lastLine));
+  }
+
   // Restart at the next opener so an unfinished directive can't swallow a later one.
   let start;
   for (const marker of text.matchAll(/\{%|%\}/g)) {
+    if (marker.index < bodyStart) continue;
     if (marker[0] === '{%') {
       start = marker.index;
       continue;
@@ -19,7 +31,7 @@ function highlight(editor, styles) {
     start = undefined;
     const close = marker.index;
     const body = text.slice(open + 2, close);
-    const keyword = /^\s*(fill|include|if|endif)(?=\s|$)/.exec(body);
+    const keyword = /^\s*(fill|include|parent|if|endif)(?=\s|$)/.exec(body);
     if (!keyword) continue;
     const word = keyword[1];
     const hasInstruction = body.slice(keyword[0].length).trim().length > 0;
@@ -29,7 +41,19 @@ function highlight(editor, styles) {
     ranges.delimiter.push(range(open, open + 2), range(close, close + 2));
     const key = word === 'if' || word === 'endif' ? 'control' : 'operator';
     ranges[key].push(range(end - word.length, end));
-    if (hasInstruction) ranges.instruction.push(range(end, close));
+    if (!hasInstruction) continue;
+
+    // Only a leading target names a parent decision. Leave links and examples alone.
+    const target =
+      word !== 'include' &&
+      /^\s+(\[[a-z][a-z0-9]*(?:-[a-z0-9]+)*\])(?=\s|$)/.exec(text.slice(end, close));
+    if (target) {
+      const targetEnd = end + target[0].length;
+      ranges.delimiter.push(range(targetEnd - target[1].length, targetEnd));
+      if (targetEnd < close) ranges.instruction.push(range(targetEnd, close));
+    } else {
+      ranges.instruction.push(range(end, close));
+    }
   }
   for (const [key, style] of Object.entries(styles)) editor.setDecorations(style, ranges[key]);
 }
