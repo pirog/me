@@ -74,6 +74,8 @@ github:
       - "@tanaabot"
       - "@emoriwan"
       - "@5acredflame"
+    assignees:
+      - "@pirog"
     reviewers:
       - "@5acredflame"
     assessment:
