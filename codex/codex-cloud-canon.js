@@ -121,11 +121,11 @@ async function hasSavedExclusions(rules, skillPaths) {
 
 export function mergeSkillPreferences(requiredConfig, installedConfig, codexHome) {
   const requiredRules = requiredConfig.skills?.config;
-  const installedRules = installedConfig.skills?.config;
+  const installedRules = installedConfig.skills?.config ?? [];
   if (!Array.isArray(requiredRules) || !Array.isArray(installedRules)) return requiredConfig;
 
   const cache = path.join(codexHome, ...cloudPluginPath);
-  const exclusions = installedRules.filter(
+  const exclusions = [...installedRules, ...requiredRules].filter(
     (rule) =>
       rule?.enabled === false &&
       rule.name === undefined &&
@@ -134,15 +134,14 @@ export function mergeSkillPreferences(requiredConfig, installedConfig, codexHome
       path.basename(rule.path) === 'SKILL.md' &&
       within(cache, rule.path),
   );
-  // For this array only, local selectors override matching Codex preferences.
-  // Keep both kinds of selector distinct, even when they target the same skill.
+  // local rules replace matching Codex preferences. names and paths are distinct selectors.
   const unmatched = installedRules.filter(
     (saved) =>
       !requiredRules.some((local) => local.path === saved.path && local.name === saved.name),
   );
   const preferences = [...unmatched, ...requiredRules];
 
-  // A name rule can re-enable a Cloud copy. Keep its saved path exclusion last.
+  // put saved and new Cloud exclusions last so a name rule can't re-enable a duplicate.
   return {
     ...requiredConfig,
     skills: {

@@ -111,7 +111,9 @@ the manifest's default model and effort. the model loader generates app defaults
 selects model and effort for individual tasks. see [model routing](../references/model-routing.md)
 for task selection and fallback, and the [cheat sheet](#cheat-sheet) for applying changes.
 
-when regenerating Codex settings, `config.local.toml` wins for matching skill names or paths. unmatched Codex preferences and saved Cloud exclusions survive. to clear a saved preference, remove it from both places.
+when regenerating Codex settings, `config.local.toml` wins for matching skill names or paths.
+saved Cloud Canon path exclusions take precedence even if you enable the same path locally.
+unmatched Codex preferences survive. to clear a saved preference, remove it from both places.
 
 ## cheat sheet
 

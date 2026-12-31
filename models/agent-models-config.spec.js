@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import agentModelsConfig from './agent-models-config.js';
 import validateAgentModels from './validate-agent-models.js';
 
-describe('agent model configuration', () => {
+describe('models/agent-models-config', () => {
   it('should project only a default pair without mutation or task-time xhigh justification', () => {
     const models = { default: { model: 'openai/future-model', effort: 'xhigh' } };
     const before = structuredClone(models);

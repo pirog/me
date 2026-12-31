@@ -263,5 +263,13 @@ path = ${JSON.stringify(cloudSkill)}\nenabled = false\n`,
     const first = await readFile(configPath, 'utf8');
     await syncCodexConfig(options);
     assert.equal(await readFile(configPath, 'utf8'), first);
+
+    await writeFile(
+      localPath,
+      `[[skills.config]]\npath = ${JSON.stringify(cloudSkill)}\nenabled = true\n`,
+      { flag: 'a' },
+    );
+    await syncCodexConfig(options);
+    assert.equal(await readFile(configPath, 'utf8'), first);
   });
 });

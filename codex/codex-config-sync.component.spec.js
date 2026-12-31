@@ -206,6 +206,42 @@ describe('codex/codex-config-sync', () => {
     );
   });
 
+  for (const source of ['localPath', 'outputPath']) {
+    const origin = source === 'localPath' ? 'local settings' : 'an unmanaged config';
+    it(`should keep Cloud exclusions last on the first sync from ${origin}`, async () => {
+      const paths = await tempConfigPaths();
+      const skill = path.join(
+        paths.codexDir,
+        'plugins/cache/created-by-me-remote/tanaab/1.0.0/skills/review/SKILL.md',
+      );
+      await writeFile(paths.sharedPath, 'personality = "pragmatic"\n');
+      await writeFile(
+        paths[source],
+        `[[skills.config]]
+path = ${JSON.stringify(skill)}
+enabled = false
+[[skills.config]]
+name = "unrelated"
+enabled = true
+[[skills.config]]
+name = "tanaab:review"
+enabled = true
+`,
+      );
+
+      await syncCodexConfig(paths);
+      const first = await readFile(paths.outputPath, 'utf8');
+      assert.equal(await checkCodexConfig(paths), true);
+      assert.deepEqual(globalThis.Bun.TOML.parse(first).skills.config, [
+        { name: 'unrelated', enabled: true },
+        { name: 'tanaab:review', enabled: true },
+        { path: skill, enabled: false },
+      ]);
+      await syncCodexConfig(paths);
+      assert.equal(await readFile(paths.outputPath, 'utf8'), first);
+    });
+  }
+
   it('should migrate unmanaged config.toml to local config on first run', async () => {
     const paths = await tempConfigPaths();
     await writeFile(paths.sharedPath, 'personality = "pragmatic"\n');

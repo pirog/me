@@ -8,7 +8,7 @@ import { promisify } from 'node:util';
 
 import { loadAgentModels } from './agent-models.js';
 
-describe('agent model configuration', () => {
+describe('models/agent-models', () => {
   it('should load the owning profile regardless of the task cwd', async () => {
     const root = await mkdtemp(path.join(os.tmpdir(), 'me-agent-models-'));
     try {
