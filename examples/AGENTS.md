@@ -1,6 +1,6 @@
 # Leia Example Guidance
 
-This file applies when editing `examples/**/README.md`. These README files are executable Leia specs
+This file applies when editing `examples/*/*.md`. These walkthroughs are executable Leia specs
 consumed in CI, and most scenarios mutate GitHub-hosted macOS runners.
 
 ## General Style
@@ -21,7 +21,8 @@ consumed in CI, and most scenarios mutate GitHub-hosted macOS runners.
 ## Example Placement
 
 - `inputs` owns non-mutating public interface checks: help text, displayed defaults, input
-  validation, secret masking, hidden or removed inputs, and option/environment precedence.
+  masking and option precedence. `boot.component.spec.js` owns validation permutations,
+  hidden aliases and removed inputs.
 - `defaults` owns one baseline machine-seeding run with default wrapper-owned behavior plus required
   CI secrets and fixtures.
 - `payload` owns payload discovery, clone, refresh, rerun, and local-work preservation behavior.
@@ -29,15 +30,20 @@ consumed in CI, and most scenarios mutate GitHub-hosted macOS runners.
   reconciliation.
 - `agentbox` owns installed-Agentbox detection, formula-backed Tailscale preservation, and automatic
   desktop-cask skips.
-- `openclaw` owns Agent System installation and convergence for the checked-out pirog profile.
-- `codex` owns packaged plugin installation, binding, and SessionStart context for that profile.
+- `openclaw` uses the installed Agent System plugin to verify the checked-out pirog profile's
+  installation, identity, and managed GitHub credentials without full setup or a Gateway. the upstream
+  [workspace example](https://github.com/tanaabased/openclaw-agent-system/blob/main/examples/openclaw-workspace/README.md) owns repeat-install convergence.
+- `codex` uses the Agent System tarball to verify packaged plugin installation, binding, and
+  SessionStart context for that profile. `routing.md` starts with a fresh binding. `automations.md`
+  needs the installed profile and its issue pickup identity. bootstrap examples need neither
+  the tarball nor the installed OpenClaw plugin.
 - Add coverage to the narrowest existing example that owns the behavior. Add a new example only when
   the behavior needs incompatible bootstrap inputs, crosses enough domains to blur an existing
   example, or intentionally needs another successful `boot.sh` run.
 
 ## Mutating Examples
 
-- Profile examples use isolated runtime state. The Codex example runs bootstrap first because its
+- Profile examples use isolated runtime state. The Codex binding example runs bootstrap first because its
   setup checks require a seeded machine.
 - Bootstrap examples should run the prepared `boot.sh` entrypoint once unless the example explicitly
   owns rerun, idempotency, or payload lifecycle behavior.

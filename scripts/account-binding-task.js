@@ -2,7 +2,7 @@ import {
   accountDefaultsFailure,
   inspectAccountDefaults,
   saveAccountDefaults,
-} from '../lib/account-defaults.js';
+} from '../accounts/account-defaults.js';
 
 try {
   const [action, flag, pluginData, ...extra] = process.argv.slice(2);

@@ -10,8 +10,7 @@
 
 <p align="center">
   <a href="https://github.com/pirog/me/releases/latest"><img src="https://img.shields.io/github/v/release/pirog/me?label=STABLE&amp;color=blue" alt="Latest stable release" /></a>
-  <a href="https://github.com/pirog/me/releases"><img src="https://img.shields.io/github/v/release/pirog/me?include_prereleases&amp;sort=date&amp;label=EDGE&amp;color=blue" alt="Latest release including prereleases" /></a>
-  <a href="https://github.com/pirog/me/actions/workflows/pr-examples-tests.yml?query=event%3Apull_request"><img src="https://img.shields.io/github/actions/workflow/status/pirog/me/pr-examples-tests.yml?event=pull_request&amp;label=LEIA" alt="Leia scenario test status" /></a>
+  <a href="https://github.com/pirog/me/actions/workflows/pr-examples-tests.yml?query=event%3Apull_request"><img src="https://img.shields.io/github/actions/workflow/status/pirog/me/pr-examples-tests.yml?event=pull_request&amp;label=BOOTSTRAP" alt="Bootstrap example test status" /></a>
   <a href="https://app.netlify.com/projects/pirog-boot-me/deploys"><img src="https://api.netlify.com/api/v1/badges/1150311b-5f04-4b40-a722-747abdc6fbf5/deploy-status" alt="Netlify bootstrap deployment status" /></a>
 </p>
 
@@ -34,7 +33,7 @@ bootstrap. it installs applications and dotfiles and retrieves the configured pr
   --tanaab openclaw-agent-system:codex-plugin-build
 ```
 
-for workstation-only setup, omit the two `--tanaab` selections. see [Piroboot](./PIROBOOT.md)
+for workstation-only setup, omit the two `--tanaab` selections. see [Piroboot](./docs/piroboot.md)
 for the full option reference.
 
 for the skills alone, install `piroplugin` without running the machine bootstrap:
@@ -49,14 +48,14 @@ npx --yes --package=@tanaab/codex-tools@1 -- codex-tools install npm:@pirog/me@l
 
 pirog's `me` profile ships with:
 
-- [Piroboot](./PIROBOOT.md): the workstation bootstrap script.
-- [dependencies](./INVENTORY.md#dependencies): applications and command-line tools.
-- [dotfiles](./INVENTORY.md#dotfiles): Stow-managed user configuration.
-- [plugins](./INVENTORY.md#plugins): the Pirostore catalog and local source links.
-- [skills](./INVENTORY.md#skills): assessment, implementation, replies, authoring, and voice.
-- [automations](./INVENTORY.md#automations): issue assignments, updates, and validation jobs.
-- [configuration files](./INVENTORY.md#configuration-files): the sources that define the profile.
-- [a cheat sheet](./INVENTORY.md#cheat-sheet): common commands and Codex prompts.
+- [Piroboot](./docs/piroboot.md): the workstation bootstrap script.
+- [dependencies](./docs/inventory.md#dependencies): applications and command-line tools.
+- [dotfiles](./docs/inventory.md#dotfiles): Stow-managed user configuration.
+- [plugins](./docs/inventory.md#plugins): the Pirostore catalog and local source links.
+- [skills](./docs/inventory.md#skills): assessment, implementation, replies, authoring, and voice.
+- [automations](./docs/inventory.md#automations): issue assignments, updates, and validation jobs.
+- [configuration files](./docs/inventory.md#configuration-files): the sources that define the profile.
+- [a cheat sheet](./docs/inventory.md#cheat-sheet): common commands and Codex prompts.
 
 ## after pirobooting
 
@@ -119,7 +118,7 @@ use $agent-system-doctor to check this workspace.
 use $piro-voice to rewrite the following text: <text>.
 ```
 
-see the [full cheat sheet](./INVENTORY.md#cheat-sheet) for maintenance and other prompts.
+see the [full cheat sheet](./docs/inventory.md#cheat-sheet) for maintenance and other prompts.
 
 ### issue assignments
 
@@ -146,28 +145,13 @@ Doctor checks saved state; a successful scheduled run is separate evidence.
 
 ## development
 
-use the runtimes in [`.node-version`](./.node-version) and [`.bun-version`](./.bun-version):
-
-```sh
-# prepare the checkout
-git clone git@github.com:pirog/me.git
-cd me
-bun install --frozen-lockfile --ignore-scripts
-
-# run tests, lint, formatting, and ShellCheck
-bun run test
-bun run lint
-```
-
-edit the [source configuration](./INVENTORY.md#configuration-files), not generated files.
-`bun run build` and Leia scenarios are CI-owned by default: they generate `dist/` or mutate macOS
-runner state. read [the example guidance](./examples/AGENTS.md) before changing executable examples.
+see [contributing](./CONTRIBUTING.md) for checkout setup, local checks and CI examples.
 
 ## support and releases
 
 bring bugs, regressions, and feature requests to the [GitHub issue queue](https://github.com/pirog/me/issues/new/choose).
 see [CHANGELOG.md](./CHANGELOG.md) and [GitHub releases](https://github.com/pirog/me/releases) for changes.
-`piroplugin` releases ship through npm; see [plugin sources](./INVENTORY.md#plugins).
+`piroplugin` releases ship through npm; see [plugin sources](./docs/inventory.md#plugins).
 
 ## maintainers
 

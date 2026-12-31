@@ -101,6 +101,12 @@ comes from the operator and runtime.
 - When asked to commit, prefer a commit subject that begins with a known GitHub issue or PR number, such as `#123: update config sync`.
 - Do not add `[codex]` or similar generated-tool prefixes to commit messages or pull request titles unless explicitly requested.
 
+## Throwaway experiments
+
+Keep pilots and disposable files inside the current workspace. Check `.gitignore` and use an
+ignored directory such as `.temp/`, `.tmp/` or `.scratch/`. Keep drafts and handoffs separate.
+Run JavaScript experiments with Bun unless the behavior or tool being tested requires Node.js.
+
 ## Validation Discipline
 
 - Run the narrowest reliable checks first, then broaden only when risk justifies it.
@@ -112,13 +118,6 @@ comes from the operator and runtime.
 - Read only the parts of a skill, reference, template, or doc that are needed for the current task.
 - Prefer shipped scripts, references, and templates over re-deriving large blocks of guidance from memory.
 - Keep the active context small and relevant to the work at hand.
-
-## Task Author Execution
-
-- On this profile, invoke Tanaab Task Author scripts through the stable
-  `/Users/pirog/.codex/plugins/tanaab/skills/task-author/scripts/` path, start Bun directly with
-  `--input -`, and deliver request JSON through the execution session's standard input so the
-  narrow approval rule matches. Never embed task content in a shell pipeline or command arguments.
 
 ## account defaults and authorization
 

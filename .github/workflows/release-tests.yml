@@ -79,6 +79,14 @@ jobs:
       - name: Pack plugin
         id: pack
         uses: tanaabased/actions/npm-pack@v1
+      - name: Check packaged resources and account command
+        env:
+          TARBALL: ${{ steps.pack.outputs.tarball-path }}
+        run: bash scripts/check-packed-plugin.sh "$TARBALL" "$RUNNER_TEMP/packed-plugin"
+      - name: Validate packaged Codex plugin
+        uses: tanaabased/actions/validate-codex-plugin@v1
+        with:
+          plugin-directory: ${{ runner.temp }}/packed-plugin/package
       - name: Dry-run npm publication
         uses: tanaabased/actions/publish-npm@v1
         with:

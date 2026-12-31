@@ -1,0 +1,119 @@
+# model-template: pr-selective-examples-tests.yml.mtpl.txt
+# model-template-partials: [workflow-test-discovery.yml.mtpl.txt, workflow-openclaw-setup.yml.mtpl.txt, workflow-bun-setup.yml.mtpl.txt]
+# model-template-instructions: https://github.com/tanaabased/canon/blob/main/skills/render-model-template/SKILL.md#workflow
+
+name: Codex Tests
+
+on:
+  pull_request:
+    types: [labeled, synchronize]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  STAMPED_VERSION: v9.9.9-ci.${{ github.event.pull_request.head.sha || github.sha }}
+
+jobs:
+  # model-template-partial: workflow-test-discovery.yml.mtpl.txt
+  discover:
+    name: Discover Codex examples
+    if: >-
+      github.event.label.name == 'ci:discovery-done' ||
+      (github.event.action == 'synchronize' && contains(github.event.pull_request.labels.*.name, 'ci:discovery-done'))
+    runs-on: ubuntu-24.04
+    outputs:
+      files: ${{ steps.select.outputs.files }}
+    steps:
+      - uses: actions/checkout@v7
+      - id: select
+        uses: tanaabased/actions/test-discovery@v1
+        with:
+          patterns: |
+            examples/codex/*.md
+  # /model-template-partial
+
+  codex:
+    needs: discover
+    if: >-
+      !cancelled() && ((github.event_name == 'workflow_dispatch' && github.ref_type == 'branch') ||
+        (needs.discover.result == 'success' && needs.discover.outputs.files != '[]'))
+    name: codex
+    runs-on: macos-26
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+      # model-template-partial: workflow-openclaw-setup.yml.mtpl.txt
+      - name: Prepare the Agent System tarball
+        id: openclaw
+        uses: tanaabased/actions/setup-openclaw@v1
+        with:
+          agent-system: github:tanaabased/openclaw-agent-system#main
+      # /model-template-partial
+      # model-template-partial: workflow-bun-setup.yml.mtpl.txt
+      - name: Install Bun
+        uses: tanaabased/actions/setup-bun@v1
+      - name: Install dependencies
+        run: bun install --frozen-lockfile --ignore-scripts
+      # /model-template-partial
+      - name: Prepare release-shaped build
+        uses: tanaabased/actions/prepare-release@v1
+        with:
+          version: dev
+          commands: |
+            bun run build
+            version-injector dist/boot.sh --style sh --version "${{ env.STAMPED_VERSION }}"
+      - name: Create boot alias for Leia examples
+        shell: bash
+        run: ln -sf dist/boot.sh dist/boot
+      - name: Put prepared scripts on PATH
+        shell: bash
+        run: echo "$PWD/dist" >> "$GITHUB_PATH"
+      - name: Set up Homebrew
+        uses: tanaabased/actions/setup-homebrew@v1
+      # native Codex copies the checkout before Codex Tools applies managedPaths.
+      - name: Keep development dependencies out of the Piroplugin cache
+        shell: bash
+        run: |
+          deps=$(mktemp -d "$RUNNER_TEMP/piroplugin.XXXXXX")
+          mv node_modules "$deps/"
+          ln -s "$deps/node_modules" node_modules
+      - name: Bind the Codex profile
+        uses: tanaabased/actions/run-leia@v1
+        env:
+          AGENT_SYSTEM_PACKAGE: ${{ steps.openclaw.outputs.agent-system-artifact-path }}
+          CODEX_HOME: ${{ runner.temp }}/codex-home
+          CODEX_TOOLS_CODEX_HOME: ${{ runner.temp }}/codex-home
+          NO_COLOR: '1'
+          PIROME_PAYLOAD_DIR: ${{ github.workspace }}
+          OP_SERVICE_ACCOUNT_TOKEN: ${{ secrets.PIROKEY }}
+        with:
+          scenarios: examples/codex/README.md
+          shell: bash
+          stdin: 'true'
+          retry: '0'
+      - name: Check Codex routing
+        uses: tanaabased/actions/run-leia@v1
+        env:
+          AGENT_SYSTEM_PACKAGE: ${{ steps.openclaw.outputs.agent-system-artifact-path }}
+          CODEX_HOME: ${{ runner.temp }}/codex-routing
+          NO_COLOR: '1'
+          PIROME_PAYLOAD_DIR: ${{ github.workspace }}
+        with:
+          scenarios: examples/codex/routing.md
+          shell: bash
+          stdin: 'true'
+          retry: '0'
+      - name: Check Codex automations
+        uses: tanaabased/actions/run-leia@v1
+        env:
+          # issue pickup requires the installation identity from the binding step.
+          CODEX_HOME: ${{ runner.temp }}/codex-home
+          NO_COLOR: '1'
+          PIROME_PAYLOAD_DIR: ${{ github.workspace }}
+        with:
+          scenarios: examples/codex/automations.md
+          shell: bash
+          stdin: 'true'
+          retry: '0'

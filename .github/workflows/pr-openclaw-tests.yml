@@ -1,0 +1,66 @@
+# model-template: pr-selective-examples-tests.yml.mtpl.txt
+# model-template-partials: [workflow-test-discovery.yml.mtpl.txt, workflow-openclaw-setup.yml.mtpl.txt, workflow-bun-setup.yml.mtpl.txt]
+# model-template-instructions: https://github.com/tanaabased/canon/blob/main/skills/render-model-template/SKILL.md#workflow
+
+name: OpenClaw Tests
+
+on:
+  pull_request:
+    types: [labeled, synchronize]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  # model-template-partial: workflow-test-discovery.yml.mtpl.txt
+  discover:
+    name: Discover OpenClaw examples
+    if: >-
+      github.event.label.name == 'ci:discovery-done' ||
+      (github.event.action == 'synchronize' && contains(github.event.pull_request.labels.*.name, 'ci:discovery-done'))
+    runs-on: ubuntu-24.04
+    outputs:
+      files: ${{ steps.select.outputs.files }}
+    steps:
+      - uses: actions/checkout@v7
+      - id: select
+        uses: tanaabased/actions/test-discovery@v1
+        with:
+          patterns: |
+            examples/openclaw/README.md
+  # /model-template-partial
+
+  openclaw:
+    needs: discover
+    if: >-
+      !cancelled() && ((github.event_name == 'workflow_dispatch' && github.ref_type == 'branch') ||
+        (needs.discover.result == 'success' && needs.discover.outputs.files != '[]'))
+    name: openclaw
+    runs-on: macos-26
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+      # model-template-partial: workflow-openclaw-setup.yml.mtpl.txt
+      - name: Set up OpenClaw and Agent System
+        id: openclaw
+        uses: tanaabased/actions/setup-openclaw@v1
+        with:
+          agent-system: github:tanaabased/openclaw-agent-system#main
+      # /model-template-partial
+      # model-template-partial: workflow-bun-setup.yml.mtpl.txt
+      - name: Install Bun
+        uses: tanaabased/actions/setup-bun@v1
+      - name: Install dependencies
+        run: bun install --frozen-lockfile --ignore-scripts
+      # /model-template-partial
+      - name: Run Leia-backed example
+        uses: tanaabased/actions/run-leia@v1
+        env:
+          NO_COLOR: '1'
+          OP_SERVICE_ACCOUNT_TOKEN: ${{ secrets.PIROKEY }}
+        with:
+          scenarios: examples/openclaw/README.md
+          shell: bash
+          stdin: 'true'
+          retry: '0'
