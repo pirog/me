@@ -1,5 +1,7 @@
 ## {{ UNRELEASED_VERSION }} - [{{ UNRELEASED_DATE }}]({{ UNRELEASED_LINK }})
 
+## v1.2.0 - [January 2, 2027](https://github.com/pirog/me/releases/tag/v1.2.0)
+
 ### new features
 
 - added `psql` to the macOS setup through Homebrew’s `libpq`. [#209](https://github.com/pirog/me/pull/209)
