@@ -6,8 +6,9 @@ model-template-instructions: https://github.com/tanaabased/canon/blob/main/skill
 
 # preview the pirog automation plan without scheduling jobs
 
-give Agent System a desktop with the Me project and no chats. it should tell you
-which chats are missing and leave the schedules untouched.
+start with the Me project and no chats. check which chats are missing, then
+create disposable chats on the CI runner to preview the polling windows.
+neither step schedules a job.
 
 use the [Codex Tests](../../.github/workflows/pr-codex-tests.yml) automations step.
 it supplies `PIROME_PAYLOAD_DIR` and the disposable `CODEX_HOME` from the
@@ -47,9 +48,9 @@ should be applicable to this profile and have no saved native ID.
 # should keep the smoke test disabled
 jq -e -L . 'include "automations"; declared("smoke-test"; false)' "$TMPDIR/plan.json"
 
-# should enable issue intake and system updates
+# should enable issue intake, reviews and system updates
 jq -e -L . 'include "automations"; declared("github-issue-assignment"; true) and
-  declared("system-update"; true)' "$TMPDIR/plan.json"
+  declared("github-review-request"; true) and declared("system-update"; true)' "$TMPDIR/plan.json"
 
 # should request separate chats for intake and maintenance
 jq -e -L . 'include "automations";
@@ -70,4 +71,23 @@ node "$CODEX_HOME/runtime.js" automations inspect --plugin-data "$CODEX_HOME/dat
 test ! -e "$CODEX_HOME/automations"
 records=$(find "$CODEX_HOME/data" -name 'codex-automations-*.json' -print)
 test -z "$records"
+```
+
+once the chats exist, Agent System can show the recurrence rules it would send
+to Codex. the [CI helper](./preview-schedules.js) uses the runner's Codex app
+server for chats and simulates sidebar placement. it stops at the plan.
+
+both jobs run daily from 3–6 am and 8 am–4 pm local time. assignments stop
+at 5:55 am and 3:55 pm. reviews stop at 5:45 am and 3:45 pm.
+
+```bash
+# should preview the polling windows without installing schedules
+node preview-schedules.js < "$TMPDIR/desktop.json" > "$TMPDIR/polling.json"
+test ! -e "$CODEX_HOME/automations"
+
+# should poll assignments every five minutes during both windows
+jq -e -L . 'include "automations"; polls("github-issue-assignment"; 5)' "$TMPDIR/polling.json"
+
+# should poll reviews every fifteen minutes during both windows
+jq -e -L . 'include "automations"; polls("github-review-request"; 15)' "$TMPDIR/polling.json"
 ```
