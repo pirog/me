@@ -2,24 +2,20 @@
 
 ## 1. UPDATE CANON AND LABEL BASED PRS (temenos)
 
-- openclaw upgrade
-
-- pirog
+- cut releases
+  - pirog/emori/smutlord/temenos
+  - canon
+    - cli/agentkits?
 
 - tanaabot
-
-- emori
-- smutlord
-- temenos
-
+  - rebuild and sync?
 - actions
-  - homebrew
-  - actions 1.2.0?
-  - default label color?
-  - release
-  - audit and improve docs?
+  - migrate and release
+- merge
+  - migrate and release
 
 - agent-system
+  - migrate and release?
 
 ## 2. AS FIXES (emori/smutlord)
 
@@ -29,7 +25,6 @@
   - label based PRs?
   - break up tests?
   - better tooling tests?
-  - run within workspace to lmit approvals? /tmp?
   - how do reviewers assess the description vs what is in there? eg if the work scope changes and hte PR acceptance criteria does not?
   - what about review teams?
     - does it work?
@@ -40,50 +35,22 @@
   - codex-tools package?
   - assign milestone or issue with subissues?
 
-- EMORI:
-  - fix canon install scripts
-  - move to label based PRs as well?
-  - enable memory search?
-
 ## POST NEW CANON
 
-- temenos
-  - latin only in git hub replies, shakespeare otherwise
-  - improve feedback replies
-  - improve rebiew skill
-  - add temenos to google groups
-  - temenos should also issue assign from his own repo?
-  - temenos automation issues redo?
-  - align TEMENOS readme docs
-  - assess canon ideas?
-  - skill to normalize issues?
-  - lowercase id, uppercase name
-  - emori E and cleanup?
-  - vec db for smutlord?
-  - shell check?
-  - reply skill for reviews?
-  - review checked
-  - english translation is not shakespearan
-  - rework other repos for new canon
+- canon
+  - agentkit?
+    - temenos canon suggestion skill?
+    - morning reports?
 
-- agents
-  - all agents should install global things not just emori eg memory>
-  - udpate PR scope as needed
-  - how do we reduce approval requests? its mostly becuase stuff is out of workspace
-  - update canon installation
-  - are you using your memory at all? global memory across conversations?
-  - promote memories?
-  - label based pr tests?
-  - richer agent system replies for issues and reviews
-  - pirog needs to do full review of temenos including CI?
-  - examples in agents should not be conditional or JSON it should enumerate
-    - break
-  - more agent specific skill stuff?
-    - canon review skill?
-      - any howto guides based on last month or so
-      - any package extractions?
-      - any removals?
-      - new skills etc?
+  - error/warning handling and diagnostics
+
+  - VALUES/DEFINITIONS
+    - finish company foundations/values/positioning?
+    - values:
+      - humans at the top of the loop eg you talk to a human
+    - need markdown card guidance and skill, need github admonitions caveat?
+
+  - skill and tool icons for openclaw?
 
 - Start by adding TEMENOS and EMORI and SMUTLORD under Send mail as in your Lando Gmail.
 - Then make sure both your personal Gmail and Lando Gmail can send as EMORI, TEMENOS, SMUTLORD, TANAAB, and the other relevant accounts. Skip any
@@ -91,6 +58,9 @@
 - Add the corresponding Google accounts to Codex and connect them through the Codex Google connectors.
   Update Tanaabot’s Google account-routing instructions so it knows which connection to use for each account.
   chat GPT and codex stuff?
+  - audit agents?
+    - work on themselves?
+    - skill suggestor?
 
 ### PIROG
 
@@ -100,19 +70,20 @@
   - send work report?
   - weekly improvement skill?
 
-  - mock AI and CI timeouts?
-
 - tanaab invoice skill
 - vscode extension for model templator
 
 ### EMORI
 
-- label based pr tests?
 - send work report?
 
 ### TEMENOS
 
-- label based pr tests?
+- skill to memorize canon?
+- add temenos to google groups
+- mock AI and CI timeouts? do not set arbitrary timeouts
+- rework other repos for new canon
+- agent creation skill?
 - automations
   - agent alignment
   - docs pruning
@@ -121,11 +92,7 @@
 
 ### SMUTLORD
 
-- label based pr tests?
-- lose fire signatire?
 - send report?
-- review request + issue assignments on different schedule?
-- create source local directory if needed on install?
 
 ### TANAABOT
 
@@ -134,8 +101,12 @@
 - code report from emails?
 - triage issues in github?
 - no icons fro automatios
+- monday migration stuff
 
 ## NEW WORK
+
+- 0.11.0
+  - migrate to new canon and release
 
 - codex tools
   - help and usage is not great
@@ -143,32 +114,21 @@
     - fix packaging and install
     - package a dev version?
 
-- audit agents?
-  - work on themselves?
-
 - pirog
   - canon stuff
-    - LEIA tests should be more atomic not giant code blocks?
-      - soemthing for temenos to review?
-  - 12.1 update?
   - tanaabot automations?
   - new milestones for devtool and mmm?
 
 - emori
   - start backlog for theme/website/component-playground and milestones?
 
-- smutlord
-
-- review issue pickup stuff
-
-- 0.11.0
+- 0.12.0
   - update openclaw to use agentbox1.tanaab.net?
     - A record -> TAILNET
     - get cert and install it
     - rework agent system command
     - agentbox tracking issue?
 
-- 0.12.0
   - docs vitepress finally?
   - agent system build/package
     - rename?
