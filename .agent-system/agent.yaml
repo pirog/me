@@ -17,6 +17,11 @@ automations:
 
 environment:
   op: zsstdfqknicwfv5glv76gd6tue
+  set:
+    PIROG_SSH_KEY:
+      from-op: "op://vmruk4ny353aly6tbom7z3v2hy/k24iieak6fout24ogpezv3jzza/private key?ssh-format=openssh"
+  required:
+    - PIROG_SSH_KEY
 
 models:
   default:
@@ -35,7 +40,10 @@ models:
 git:
   ssh:
     private-keys:
-      - path: ~/.ssh/id_pirog
+      from-environment: PIROG_SSH_KEY
+  signing:
+    key: PIROG_SSH_KEY
+    allowed-signers-file: dotfiles/git/.config/git/allowed_signers
 
 github:
   host: github.com
