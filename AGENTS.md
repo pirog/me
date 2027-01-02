@@ -103,8 +103,9 @@ its Codex plugin bundle.
   standalone pirog CLI access without a connector, use
   `op run --environment zsstdfqknicwfv5glv76gd6tue`; do not add committed `.env` files, persistent shell
   secrets, or local token fallbacks.
-- Do not edit, regenerate, stage, or commit `dist/` during routine work. Change its source inputs and
-  leave generated output to CI unless release-shaped verification is explicitly requested.
+- Only CI builds and publishes Me's `dist/`. Edit the source inputs. Never run `bun run build` or
+  `scripts/build-dist.js` locally, or edit, stage or commit `dist/`. This includes release checks
+  and Codex plugin sync.
 - Treat `--help` as the public bootstrap contract. Check `README.md`, `docs/piroboot.md`, and affected
   examples when public options, environment variables, help, planning, or failure text changes.
 - Keep development and CI-only inputs hidden. Preserve `PIROME_*` as the public wrapper namespace
@@ -215,5 +216,4 @@ If no guide covers the change, follow the repository's written instructions. Whe
 - For managed plugin changes, use isolated cache verification and the shared plugin validation
   action in CI; report when remote validation has not run. Do not repair live cache drift as validation.
 - Run setup repairs only when their live host changes are part of the requested work.
-- Treat `bun run build` as CI-owned unless release or `dist/` verification is explicitly requested.
 - Report when plugin sync, setup repairs, agent restart, Leia, or `bun run build` is intentionally skipped.

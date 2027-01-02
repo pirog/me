@@ -68,6 +68,8 @@ github:
         limit: 1
         milestone: { number: 3, policy: only }
   issue-assignment:
+    schedule:
+      cron: "*/5 3-5,8-15 * * *"
     mode: auto
     allowed:
       - "@pirog"
@@ -87,7 +89,8 @@ github:
     feedback:
       skill: piroplugin:piro-feedback-reply
   review-request:
-    interval-minutes: 15
+    schedule:
+      cron: "*/15 3-5,8-15 * * *"
     allowed:
       - "@smutlord"
       - "@emoriwan"

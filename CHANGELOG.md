@@ -13,7 +13,7 @@
 ### improvements
 
 - added `@pirog` as an automatic assignee on pull requests opened through issue assignments. [845d480](https://github.com/pirog/me/commit/845d480)
-- changed review request polling to every 15 minutes without changing issue assignment polling. [ab89596](https://github.com/pirog/me/commit/ab89596)
+- limited polling to 3–6 am and 8 am–4 pm local time daily, every 5 minutes for issue assignments and every 15 minutes for review requests.
 - moved the Piroboot guide and machine inventory to `docs/piroboot.md` and `docs/inventory.md`. [#223](https://github.com/pirog/me/pull/223)
 - updated the default Codex model to GPT-6.3 Astra and low-complexity tasks to GPT-6.2 Sol. [8370ab6](https://github.com/pirog/me/commit/8370ab6)
 
