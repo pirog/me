@@ -7,3 +7,8 @@ def missing_thread($id; $name):
 
 def plan:
   {status, digest, actions, findings: [.findings[] | del(.automationName)]};
+
+def polls($id; $interval):
+  ([range(3; 6), range(8; 16)] | join(",")) as $hours |
+  ([range(0; 60; $interval)] | join(",")) as $minutes |
+  .[$id] == "FREQ=DAILY;BYHOUR=\($hours);BYMINUTE=\($minutes)";

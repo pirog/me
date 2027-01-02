@@ -12,6 +12,7 @@
 
 ### improvements
 
+- updated the profile to require [Agent System from `main`](https://github.com/pirog/me#quickstart) because `v0.10.0` rejects polling windows and PR assignees. [#224](https://github.com/pirog/me/issues/224)
 - added `@pirog` as an automatic assignee on pull requests opened through issue assignments. [845d480](https://github.com/pirog/me/commit/845d480)
 - limited polling to 3–6 am and 8 am–4 pm local time daily, every 5 minutes for issue assignments and every 15 minutes for review requests.
 - moved the Piroboot guide and machine inventory to `docs/piroboot.md` and `docs/inventory.md`. [#223](https://github.com/pirog/me/pull/223)
