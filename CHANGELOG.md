@@ -3,20 +3,31 @@
 ### new features
 
 - added `psql` to the macOS setup through Homebrew’s `libpq`. [#209](https://github.com/pirog/me/pull/209)
+- added ShellCheck to the base `Brewfile` so you can run `shellcheck` from the terminal. [#226](https://github.com/pirog/me/issues/226)
+- added syntax highlighting and file icons for Canon model templates in VS Code. [7f3c981](https://github.com/pirog/me/commit/7f3c981)
+- enabled code-only reviews in Codex when `@smutlord`, `@emoriwan` or `@5acredflame` requests one. [#216](https://github.com/pirog/me/pull/216)
 - added a nightly check to `SYSTEM UPDATE` that disables duplicate Cloud Canon skills in local Codex and reports the saved count. [#185](https://github.com/pirog/me/issues/185)
 
 ### bug fixes
 
 - kept saved Cloud Canon exclusions and unrelated skill preferences when regenerating Codex settings. [#223](https://github.com/pirog/me/pull/223)
 - restored `$piro-skill-author` with Canon 1.0’s `$tanaab-skill-advisor` and kept all five `piro-*` skill names and artwork. [#222](https://github.com/pirog/me/issues/222)
+- aligned the task and chat names for `SMOKE TEST` and kept it disabled. [#207](https://github.com/pirog/me/pull/207)
 
 ### improvements
 
-- updated the profile to require [Agent System from `main`](https://github.com/pirog/me#quickstart) because `v0.10.0` rejects polling windows and PR assignees. [#224](https://github.com/pirog/me/issues/224)
+- changed Piroboot to build Canon and Agent System from source and install their Codex plugins from `dist/`. [bf136a2](https://github.com/pirog/me/commit/bf136a2)
+- routed milestone pickup for Me, Agent System and tanaabot to `tanaab-book1`, with a limit of one issue per project. [#202](https://github.com/pirog/me/pull/202)
+- made `@5acredflame` the sole automatic reviewer for pull requests opened through issue assignments. [#216](https://github.com/pirog/me/pull/216)
 - added `@pirog` as an automatic assignee on pull requests opened through issue assignments. [845d480](https://github.com/pirog/me/commit/845d480)
-- limited polling to 3–6 am and 8 am–4 pm local time daily, every 5 minutes for issue assignments and every 15 minutes for review requests.
+- limited polling to 3–6 am and 8 am–4 pm local time daily, every 5 minutes for issue assignments and every 15 minutes for review requests. [#225](https://github.com/pirog/me/pull/225)
+- switched the default, medium and high Codex profiles to GPT-6.3 Astra, with medium reasoning effort for the medium tier. [8370ab6](https://github.com/pirog/me/commit/8370ab6)
+- restored pirog’s voice across chats and added guidance for working with the other agents. [#214](https://github.com/pirog/me/issues/214)
 - moved the Piroboot guide and machine inventory to `docs/piroboot.md` and `docs/inventory.md`. [#223](https://github.com/pirog/me/pull/223)
-- updated the default Codex model to GPT-6.3 Astra and low-complexity tasks to GPT-6.2 Sol. [8370ab6](https://github.com/pirog/me/commit/8370ab6)
+
+### upgrade notes
+
+- install [Agent System from `main`](https://github.com/pirog/me#quickstart) for this profile. `v0.10.0` rejects polling windows and PR assignees. [#224](https://github.com/pirog/me/issues/224)
 
 ## v1.1.0 - [November 22, 2026](https://github.com/pirog/me/releases/tag/v1.1.0)
 
