@@ -1,5 +1,7 @@
 ## {{ UNRELEASED_VERSION }} - [{{ UNRELEASED_DATE }}]({{ UNRELEASED_LINK }})
 
+## v1.2.1 - [January 2, 2027](https://github.com/pirog/me/releases/tag/v1.2.1)
+
 - fixed unsigned commits in Codex by using the same 1Password SSH key for signing and pushing through Agent System. [ced0577](https://github.com/pirog/me/commit/ced0577b48a315da535823e5e913383c73ece769)
 
 ## v1.2.0 - [January 2, 2027](https://github.com/pirog/me/releases/tag/v1.2.0)
